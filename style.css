@@ -8,3 +8,15 @@
 input[type=range]{accent-color:#a88bff;cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 @media(max-width:760px){.topbar,main,footer{width:min(100% - 30px,600px)}.topbar{height:68px}nav{gap:15px}nav a{font-size:11px}.top-pill{font-size:8px}.hero{padding:78px 0 70px}h1{letter-spacing:-3px}.hero-copy{font-size:15px}.panel{padding:17px}.section-head h2{font-size:25px}.studio-grid{grid-template-columns:1fr}.lyrics-panel{min-height:430px}.lyrics-content{min-height:300px}.steps{grid-template-columns:1fr}.how{padding:75px 0}.how h2{margin-bottom:28px}footer{gap:12px;flex-wrap:wrap;padding:20px 0}footer>span{font-size:9px}}
 @media(max-width:420px){nav{display:none}.upload-box{flex-wrap:wrap}.upload-box .secondary-btn{margin-left:37px}.status{font-size:8px}.volume{gap:4px}.volume input{width:45px}}
+
+.spotify-box{padding:16px;margin-bottom:16px;border:1px solid rgba(30,215,96,.22);border-radius:13px;background:linear-gradient(145deg,#102018,#12151b)}
+.spotify-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}.spotify-heading>div{display:flex;flex-direction:column;gap:6px}.spotify-heading strong{font:600 14px 'Space Grotesk'}
+.spotify-indicator{font:8px 'DM Mono';letter-spacing:1px;color:#8c91a0;border:1px solid #ffffff20;border-radius:6px;padding:6px}.spotify-indicator.connected{color:#1ed760;border-color:#1ed76066}
+.spotify-box>p{font-size:10px;line-height:1.55;color:#9da99f;margin:10px 0}.spotify-actions{display:flex;gap:8px}
+.spotify-connect{border:0;border-radius:8px;padding:10px 14px;background:#1ed760;color:#07140b;font-size:11px;font-weight:700;cursor:pointer}.spotify-disconnect{border:1px solid #ffffff25;border-radius:8px;padding:10px 14px;background:transparent;color:#d9d9df;font-size:11px;cursor:pointer}
+.spotify-search{margin-top:16px;padding-top:14px;border-top:1px solid #ffffff14}.spotify-search label{display:block;font-size:11px;color:#cbd2cc;margin-bottom:8px}
+.spotify-now{margin-top:14px;padding:12px;border-radius:10px;background:#08140d;border:1px solid #1ed76035;display:flex;flex-direction:column;gap:5px}.spotify-now strong{font-size:12px}.spotify-now>span:not(.mini-label){font-size:10px;color:#a1b0a5}
+.spotify-progress{display:flex;align-items:center;gap:8px;font:9px 'DM Mono';color:#9eaa9f;margin-top:8px}.spotify-progress>div{height:4px;flex:1;background:#ffffff20;border-radius:4px;overflow:hidden}.spotify-progress i{display:block;height:100%;width:0;background:#1ed760}
+.spotify-player-actions{display:flex;gap:8px;margin-top:7px}.spotify-player-actions button{border:1px solid #ffffff20;border-radius:7px;background:#18251d;color:#e9f4eb;padding:7px 11px;cursor:pointer}
+.spotify-search .results{max-height:180px}.spotify-search .result-item em{color:#1ed760}
+@media(max-width:760px){.spotify-box{padding:13px}}
