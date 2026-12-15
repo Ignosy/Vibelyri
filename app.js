@@ -249,7 +249,8 @@ async function spotifyStartPlayer(){
   getOAuthToken:async cb=>{try{cb(await spotifyAccess());}catch(e){spotifyMessage(e.message);}},
   volume:0.75
  });
- spotifyPlayer.addListener('ready',async({device_id})=>{\n  spotifyDeviceId=device_id;
+ spotifyPlayer.addListener('ready',async({device_id})=>{
+  spotifyDeviceId=device_id;
   try{
    await spotifyApi('/me/player',{method:'PUT',body:JSON.stringify({device_ids:[device_id],play:false})});
    spotifyMessage('Odtwarzacz Vibelyri jest gotowy. Wybierz urządzenie Vibelyri w Spotify Connect.');
