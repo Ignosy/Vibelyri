@@ -181,7 +181,7 @@ const SPOTIFY_CLIENT_ID = 'PASTE_SPOTIFY_CLIENT_ID_HERE';
 const SPOTIFY_REDIRECT_URI = 'https://vibely-beryl-six.vercel.app/';
 const SPOTIFY_SCOPES = ['user-read-private','user-read-email','user-read-playback-state','user-read-currently-playing','user-modify-playback-state','streaming'].join(' ');
 const SPOTIFY_TOKEN_KEY='vibelyri_spotify_tokens', SPOTIFY_VERIFIER_KEY='vibelyri_spotify_verifier', SPOTIFY_STATE_KEY='vibelyri_spotify_state';
-let spotifyPlayer=null, spotifyPoller=null, lastSpotifyTrackId=null;
+let spotifyPlayer=null, spotifyPoller=null, lastSpotifyTrackId=null, spotifyDeviceId=null;
 
 function spotifyMessage(message){$('spotifyMessage').textContent=message;}
 function spotifyTime(ms){return timeLabel((Number(ms)||0)/1000);}
@@ -222,7 +222,7 @@ async function spotifySearch(){
  try{const data=await spotifyApi('/search?'+new URLSearchParams({q,type:'track',limit:'8'}));const tracks=data.tracks?.items||[];$('spotifyResults').innerHTML='';
  if(!tracks.length){$('spotifyResults').innerHTML='<p class="hint">Nie znaleziono utworów.</p>';return;}
  tracks.forEach(track=>{const artist=track.artists.map(a=>a.name).join(', '),btn=document.createElement('button');btn.className='result-item';btn.innerHTML='<span><strong>'+escapeHTML(track.name)+'</strong><span>'+escapeHTML(artist)+' · '+escapeHTML(track.album.name)+'</span></span><em>SPOTIFY</em>';
- btn.addEventListener('click',()=>{$('trackSearch').value=track.name+' '+artist;displayTrack({trackName:track.name,artistName:artist});searchLyrics();if(track.album.images?.[0]?.url)$('cover').style.backgroundImage='url("'+track.album.images[0].url+'")';});$('spotifyResults').appendChild(btn);});
+ btn.addEventListener('click',async()=>{$('trackSearch').value=track.name+' '+artist;displayTrack({trackName:track.name,artistName:artist});searchLyrics();if(track.album.images?.[0]?.url)$('cover').style.backgroundImage='url("'+track.album.images[0].url+'")';try{if(!spotifyDeviceId)throw Error('Odtwarzacz Vibelyri nie jest gotowy. Spotify Web Playback SDK wymaga konta Premium.');await spotifyApi('/me/player/play?device_id='+encodeURIComponent(spotifyDeviceId),{method:'PUT',body:JSON.stringify({uris:[track.uri]})});}catch(e){spotifyMessage(e.message);}});$('spotifyResults').appendChild(btn);});
  }catch(e){$('spotifyResults').innerHTML='<p class="hint">'+escapeHTML(e.message)+'</p>';}finally{$('spotifySearchBtn').disabled=false;}
 }
 function spotifyShow(state){
@@ -266,7 +266,7 @@ async function spotifyStartPlayer(){
  spotifyPlayer.addListener('account_error',e=>spotifyMessage('Spotify Web Playback SDK wymaga Premium: '+e.message));
  await spotifyPlayer.connect();
 }
-async function spotifyDisconnect(){if(spotifyPoller)clearInterval(spotifyPoller);if(spotifyPlayer){await spotifyPlayer.disconnect();spotifyPlayer=null;}sessionStorage.removeItem(SPOTIFY_TOKEN_KEY);lastSpotifyTrackId=null;spotifySetConnected(false);$('spotifyNow').hidden=true;$('spotifyResults').innerHTML='';spotifyMessage('Konto Spotify odłączone w tej sesji.');}
+async function spotifyDisconnect(){if(spotifyPoller)clearInterval(spotifyPoller);if(spotifyPlayer){await spotifyPlayer.disconnect();spotifyPlayer=null;}spotifyDeviceId=null;sessionStorage.removeItem(SPOTIFY_TOKEN_KEY);lastSpotifyTrackId=null;spotifySetConnected(false);$('spotifyNow').hidden=true;$('spotifyResults').innerHTML='';spotifyMessage('Konto Spotify odłączone w tej sesji.');}
 async function spotifyCallback(){
  const p=new URLSearchParams(location.search),code=p.get('code');if(p.get('error')){spotifyMessage('Logowanie anulowane: '+p.get('error'));history.replaceState({},document.title,location.pathname);return;}
  if(!code)return;if(p.get('state')!==sessionStorage.getItem(SPOTIFY_STATE_KEY)){spotifyMessage('Nieprawidłowy parametr state. Zaloguj się ponownie.');history.replaceState({},document.title,location.pathname);return;}
