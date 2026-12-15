@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090812"><meta name="description" content="Pixelverse — lyrics, synced visuals and your music in one space.">
+<title>Pixelverse — Feel every word</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="ambient a1"></div><div class="ambient a2"></div>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-mark">P</span><span>pixel<span class="brand-light">verse</span></span></a>
+  <nav><a class="active" href="#studio">Studio</a><a href="#how">How it works</a><a href="#pro">PRO</a></nav>
+  <button class="connect" id="spotifyBtn"><span class="spotify-dot">●</span> Connect Spotify</button>
+</header>
+<main>
+<section class="hero">
+  <div class="eyebrow"><span class="pulse"></span> YOUR MUSIC, YOUR UNIVERSE</div>
+  <h1>Feel every <span>word.</span></h1>
+  <p class="hero-copy">Lyrics that move with the music. Discover, sync and experience your favourite tracks in a whole new dimension.</p>
+  <a class="primary-btn" href="#studio">Open the studio <span>↗</span></a>
+  <div class="hero-orbit"><div class="orbit o1"></div><div class="orbit o2"></div><div class="orbit-core">P<span>✳</span></div><i class="orb orb1"></i><i class="orb orb2"></i><i class="orb orb3"></i></div>
+</section>
+<section class="studio section" id="studio">
+ <div class="section-head"><div><div class="eyebrow">01 / THE EXPERIENCE</div><h2>Your listening space</h2></div><div class="live-pill"><span></span> LIVE STUDIO</div></div>
+ <div class="studio-grid">
+  <div class="visual-card">
+   <div class="visual-top"><span class="mini-label">PIXELVERSE VISUALIZER</span><span class="visual-state" id="visualState">READY</span></div>
+   <div class="visual-art" id="visualArt"><div class="visual-ring r1"></div><div class="visual-ring r2"></div><div class="visual-ring r3"></div><div class="visual-core">P<span>✳</span></div><div class="bars" id="bars"></div></div>
+   <div class="track-meta"><div><div class="track-name" id="trackName">Choose your soundtrack</div><div class="track-artist" id="trackArtist">Your next favourite moment starts here</div></div><span class="tag">DEMO MODE</span></div>
+   <div class="progress"><span id="progressFill"></span></div>
+   <div class="player-row"><span id="currentTime">0:00</span><div class="player-controls"><button id="playBtn" aria-label="Play">▶</button><button id="stopBtn" aria-label="Stop">■</button></div><span id="duration">0:00</span></div>
+   <div class="upload-row"><label class="upload-btn">＋ Choose audio file<input id="audioFile" type="file" accept="audio/*" hidden></label><span class="subtle">Audio stays in your browser</span></div>
+   <audio id="audio" preload="metadata"></audio>
+  </div>
+  <div class="lyrics-card">
+   <div class="lyrics-head"><div><div class="mini-label">LYRICS FINDER</div><h3>Find the words.</h3></div><span class="spark">✳</span></div>
+   <form id="searchForm" class="search-form"><input id="artistInput" placeholder="Artist" required><input id="titleInput" placeholder="Track title" required><button type="submit" aria-label="Search">⌕</button></form>
+   <div class="source-note">SEARCHING SYNCED LYRICS · LRCLIB</div>
+   <div id="lyricsResult" class="lyrics-result"><div class="empty-icon">♫</div><p>Search for a track to find available synced lyrics.</p></div>
+   <div class="lyrics-foot"><span>HYBRID SYNC ENGINE</span><span class="status-dot"></span></div>
+  </div>
+ </div>
+</section>
+<section class="steps section" id="how">
+ <div class="eyebrow">02 / SIMPLE BY DESIGN</div><h2>One space. Every lyric.</h2>
+ <div class="step-grid">
+  <article><span>01</span><div class="step-icon">⌕</div><h3>Find your track</h3><p>Search the lyrics database by artist and song title.</p></article>
+  <article><span>02</span><div class="step-icon">♫</div><h3>Sync the moment</h3><p>Use available timestamps or play your own local audio file.</p></article>
+  <article><span>03</span><div class="step-icon">✳</div><h3>Feel the visuals</h3><p>Watch the Pixelverse visualizer react while your track plays.</p></article>
+ </div>
+</section>
+<section class="pro section" id="pro">
+ <div><div class="eyebrow">03 / THE NEXT LEVEL</div><h2>More than listening.</h2><p>Pixelverse PRO is planned for creators who want deeper control over their music experience.</p></div>
+ <div class="pro-card"><div class="pro-label">COMING LATER</div><div class="pro-price">20 zł <small>/ month</small></div><ul><li>Advanced visual themes</li><li>More sync controls</li><li>Personal presets</li><li>Expanded workspace</li></ul><button disabled>PRO is coming soon</button></div>
+</section>
+</main>
+<footer><a class="brand" href="#"><span class="brand-mark">P</span><span>pixel<span class="brand-light">verse</span></span></a><span>Made for the love of music. <span class="copyright">© 2026 Pixelverse</span></span></footer>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body></html>
