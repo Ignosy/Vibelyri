@@ -50,27 +50,63 @@ function displayTrack(track) {
   $('cover').textContent = '♫';
   $('cover').style.background = 'linear-gradient(135deg,#4c3679,#176b70)';
 }
+async function searchLrclib(query) {
+  const response = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(query)}`);
+  if (!response.ok) throw new Error('LRCLIB chwilowo nie odpowiada.');
+  return response.json();
+}
+
+// Kolejne zapytania pomagają znaleźć wersje, gdy pełna fraza nie daje wyników.
+// Nowe źródła można dopinać jako osobne adaptery po uzyskaniu oficjalnego dostępu i praw.
 async function searchLyrics() {
   const q = $('trackSearch').value.trim();
   if (!q) { $('trackSearch').focus(); return; }
   $('searchBtn').disabled = true; $('searchBtn').textContent = 'Szukam…';
-  $('results').innerHTML = '<p class="hint">Przeszukuję dostępne teksty…</p>';
+  $('results').innerHTML = '<p class="hint">Przeszukuję LRCLIB i sprawdzam alternatywne warianty zapytania…</p>';
   try {
-    const response = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(q)}`);
-    if (!response.ok) throw new Error('Nie udało się połączyć z bazą tekstów.');
-    const data = await response.json();
+    const queries = [q];
+    const split = q.split(/\\s+-\\s+|\\s+by\\s+/i).map(x => x.trim()).filter(Boolean);
+    if (split.length > 1) {
+      queries.push(split[0]);
+      queries.push(split.slice(1).join(' '));
+    }
+    const words = q.split(/\\s+/).filter(Boolean);
+    if (words.length >= 3) queries.push(words.slice(0, 2).join(' '));
+
+    const uniqueQueries = [...new Set(queries)].slice(0, 4);
+    const found = new Map();
+    const errors = [];
+    for (const query of uniqueQueries) {
+      try {
+        const items = await searchLrclib(query);
+        for (const track of items) {
+          const key = track.id ?? `${track.trackName}| ${track.artistName}|${track.duration}`.toLowerCase();
+          if (!found.has(key)) found.set(key, track);
+        }
+        if (found.size >= 12) break;
+      } catch (error) { errors.push(error); }
+    }
+
+    const data = [...found.values()];
     $('results').innerHTML = '';
-    if (!data.length) { $('results').innerHTML = '<p class="hint">Brak wyników. Spróbuj wpisać inny tytuł.</p>'; return; }
-    data.slice(0, 8).forEach(track => {
+    if (!data.length) {
+      $('results').innerHTML = '<p class="hint">Nie znaleziono tekstu w LRCLIB. Możesz spróbować pełnego tytułu i wykonawcy. Dodatkowe katalogi będą dostępne po uzyskaniu oficjalnego dostępu i odpowiednich licencji.</p>';
+      return;
+    }
+    const note = document.createElement('p');
+    note.className = 'hint';
+    note.textContent = `Znaleziono ${data.length} pasujących wersji · źródło: LRCLIB`;
+    $('results').appendChild(note);
+    data.slice(0, 12).forEach(track => {
       const btn = document.createElement('button');
       btn.className = 'result-item';
       const hasSynced = Boolean(track.syncedLyrics);
-      btn.innerHTML = `<span><strong>${escapeHTML(track.trackName)}</strong><span>${escapeHTML(track.artistName)} · ${escapeHTML(track.albumName || 'Album nieznany')}</span></span><em>${hasSynced ? 'SYNCED' : 'PLAIN'}</em>`;
+      btn.innerHTML = `<span><strong>${escapeHTML(track.trackName)}</strong><span>${escapeHTML(track.artistName)} · ${escapeHTML(track.albumName || 'Album nieznany')}</span></span><em>${hasSynced ? 'SYNCED' : 'PLAIN'} · LRCLIB</em>`;
       btn.addEventListener('click', () => {
         displayTrack(track);
-        const lines = track.syncedLyrics ? parseLRC(track.syncedLyrics) : (track.plainLyrics || '').split(/\r?\n/).filter(Boolean).map(text => ({time:null,text}));
+        const lines = track.syncedLyrics ? parseLRC(track.syncedLyrics) : (track.plainLyrics || '').split(/\\r?\\n/).filter(Boolean).map(text => ({time:null,text}));
         renderLyrics(lines, Boolean(track.syncedLyrics && lines.length));
-        $('results').innerHTML = `<p class="hint">Wybrano: ${escapeHTML(track.trackName)} · ${escapeHTML(track.artistName)}</p>`;
+        $('results').innerHTML = `<p class="hint">Wybrano: ${escapeHTML(track.trackName)} · ${escapeHTML(track.artistName)} · tekst z LRCLIB</p>`;
       });
       $('results').appendChild(btn);
     });
