@@ -37,4 +37,4 @@ LRCLIB i dostępność tekstu nie gwarantują praw do dowolnego komercyjnego wyk
 5. Zapisz zmiany i poczekaj na wdrożenie Vercel.
 6. Jeśli aplikacja jest w trybie Development, dodaj konto testowe w User Management, jeśli Spotify tego wymaga.
 
-Nie umieszczaj Client Secret w plikach frontendowych ani w publicznym repozytorium. Odczyt i sterowanie odtwarzaniem wymagają odpowiednich zgód użytkownika i aktywnej sesji Spotify. Pełny odtwarzacz Web Playback SDK wymaga Spotify Premium; w tej wersji odtwarzanie pozostaje w aplikacji Spotify, a Vibelyri odczytuje metadane i pozycję.
+Nie umieszczaj Client Secret w plikach frontendowych ani w publicznym repozytorium. Odczyt i sterowanie odtwarzaniem wymagają odpowiednich zgód użytkownika i aktywnej sesji Spotify. Odtwarzanie w Vibelyri jest realizowane przez Spotify Web Playback SDK i wymaga Spotify Premium. Po połączeniu aplikacja rejestruje urządzenie Vibelyri w Spotify Connect; wybrany utwór można uruchomić bezpośrednio w przeglądarce.
