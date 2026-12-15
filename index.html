@@ -34,6 +34,13 @@
       </div>
       <div class="studio-grid">
         <div class="left-column">
+          <div class="spotify-box">
+            <div class="spotify-heading"><div><span class="mini-label">YOUR STREAMING ACCOUNT</span><strong>Spotify connection</strong></div><span class="spotify-indicator" id="spotifyIndicator">DISCONNECTED</span></div>
+            <p id="spotifyMessage">Połącz konto Spotify, aby wyszukiwać muzykę i wykrywać aktualnie odtwarzany utwór.</p>
+            <div class="spotify-actions"><button class="spotify-connect" id="spotifyConnect">Połącz ze Spotify</button><button class="spotify-disconnect" id="spotifyDisconnect" hidden>Odłącz</button></div>
+            <div class="spotify-search"><label for="spotifySearch">Szukaj w katalogu Spotify</label><div class="search-line"><span class="search-icon">⌕</span><input id="spotifySearch" type="search" placeholder="Wykonawca lub tytuł..." autocomplete="off"><button id="spotifySearchBtn">Szukaj</button></div><div id="spotifyResults" class="results"></div></div>
+            <div class="spotify-now" id="spotifyNow" hidden><span class="mini-label">SPOTIFY NOW PLAYING</span><strong id="spotifyNowTitle"></strong><span id="spotifyNowArtist"></span><div class="spotify-progress"><span id="spotifyPosition">0:00</span><div><i id="spotifyProgressBar"></i></div><span id="spotifyDuration">0:00</span></div><div class="spotify-player-actions"><button id="spotifyPlayPause">Ⅱ / ▶</button><button id="spotifyPrevious">⏮</button><button id="spotifyNext">⏭</button></div></div>
+          </div>
           <div class="search-wrap">
             <label for="trackSearch">Znajdź tekst piosenki</label>
             <div class="search-line"><span class="search-icon">⌕</span><input id="trackSearch" type="search" placeholder="Tytuł lub wykonawca..." autocomplete="off"><button id="searchBtn">Szukaj</button></div>
@@ -82,6 +89,7 @@
     </section>
   </main>
   <footer><a class="brand" href="#"><span class="brand-mark">v</span><span>vibelyri<span class="brand-dot">.</span></span></a><span>Made for music people.</span><span>© 2026 Vibelyri</span></footer>
+  <script src="https://sdk.scdn.co/spotify-player.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
