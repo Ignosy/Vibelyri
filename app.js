@@ -233,6 +233,39 @@ function spotifyShow(state){
  spotifyMessage(state.is_playing?'Spotify odtwarza muzykę. Wykryto utwór i pozycję.':'Spotify połączone. Odtwarzanie wstrzymane.');
 }
 async function spotifyPoll(){try{const state=await spotifyApi('/me/player');if(state)spotifyShow(state);else{$('spotifyNow').hidden=true;spotifyMessage('Konto połączone. Nie wykryto aktywnego odtwarzania.');}}catch(e){spotifyMessage(e.message);}}
+async function spotifyStartPlayer(){
+ if(spotifyPlayer)return;
+ if(!window.Spotify){
+  await new Promise((resolve,reject)=>{
+   const script=document.createElement('script');script.src='https://sdk.scdn.co/spotify-player.js';
+   script.onload=resolve;script.onerror=()=>reject(Error('Nie udało się załadować Spotify Web Playback SDK.'));
+   document.head.appendChild(script);
+   window.onSpotifyWebPlaybackSDKReady=resolve;
+  });
+ }
+ if(!window.Spotify?.Player)throw Error('Spotify Web Playback SDK nie jest dostępny.');
+ spotifyPlayer=new Spotify.Player({
+  name:'Vibelyri Web Player',
+  getOAuthToken:async cb=>{try{cb(await spotifyAccess());}catch(e){spotifyMessage(e.message);}},
+  volume:0.75
+ });
+ spotifyPlayer.addListener('ready',async({device_id})=>{
+  try{
+   await spotifyApi('/me/player',{method:'PUT',body:JSON.stringify({device_ids:[device_id],play:false})});
+   spotifyMessage('Odtwarzacz Vibelyri jest gotowy. Wybierz urządzenie Vibelyri w Spotify Connect.');
+  }catch(e){spotifyMessage('Odtwarzacz gotowy, ale nie udało się przełączyć urządzenia: '+e.message);}
+ });
+ spotifyPlayer.addListener('not_ready',()=>spotifyMessage('Odtwarzacz Vibelyri jest chwilowo niedostępny.'));
+ spotifyPlayer.addListener('player_state_changed',state=>{
+  if(!state)return;
+  const t=state.track_window.current_track;
+  spotifyShow({item:{id:t.id,name:t.name,artists:t.artists,duration_ms:t.duration_ms},progress_ms:state.position,is_playing:!state.paused});
+ });
+ spotifyPlayer.addListener('initialization_error',e=>spotifyMessage('Błąd inicjalizacji odtwarzacza: '+e.message));
+ spotifyPlayer.addListener('authentication_error',e=>spotifyMessage('Błąd autoryzacji odtwarzacza: '+e.message));
+ spotifyPlayer.addListener('account_error',e=>spotifyMessage('Spotify Web Playback SDK wymaga Premium: '+e.message));
+ await spotifyPlayer.connect();
+}
 async function spotifyDisconnect(){if(spotifyPoller)clearInterval(spotifyPoller);if(spotifyPlayer){await spotifyPlayer.disconnect();spotifyPlayer=null;}sessionStorage.removeItem(SPOTIFY_TOKEN_KEY);lastSpotifyTrackId=null;spotifySetConnected(false);$('spotifyNow').hidden=true;$('spotifyResults').innerHTML='';spotifyMessage('Konto Spotify odłączone w tej sesji.');}
 async function spotifyCallback(){
  const p=new URLSearchParams(location.search),code=p.get('code');if(p.get('error')){spotifyMessage('Logowanie anulowane: '+p.get('error'));history.replaceState({},document.title,location.pathname);return;}
@@ -241,10 +274,10 @@ async function spotifyCallback(){
 }
 async function spotifyInit(){
  $('spotifyConnect').addEventListener('click',spotifyAuthorize);$('spotifyDisconnect').addEventListener('click',spotifyDisconnect);$('spotifySearchBtn').addEventListener('click',spotifySearch);$('spotifySearch').addEventListener('keydown',e=>{if(e.key==='Enter')spotifySearch();});
- $('spotifyPlayPause').addEventListener('click',async()=>{try{await spotifyApi('/me/player/'+(spotifyLastPlaying?'pause':'play'),{method:'PUT'});}catch(e){spotifyMessage(e.message);}});
+ $('spotifyPlayPause').addEventListener('click',async()=>{try{if(spotifyPlayer)await spotifyPlayer.togglePlay();else await spotifyApi('/me/player/'+(spotifyLastPlaying?'pause':'play'),{method:'PUT'});}catch(e){spotifyMessage(e.message);}});
  $('spotifyPrevious').addEventListener('click',async()=>{try{await spotifyApi('/me/player/previous',{method:'POST'});}catch(e){spotifyMessage(e.message);}});
  $('spotifyNext').addEventListener('click',async()=>{try{await spotifyApi('/me/player/next',{method:'POST'});}catch(e){spotifyMessage(e.message);}});
- await spotifyCallback();if(spotifyTokens()){try{await spotifyAccess();spotifySetConnected(true);await spotifyPoll();spotifyPoller=setInterval(spotifyPoll,5000);}catch(e){spotifyMessage(e.message);spotifySetConnected(false);}}
+ await spotifyCallback();if(spotifyTokens()){try{await spotifyAccess();spotifySetConnected(true);await spotifyStartPlayer();await spotifyPoll();spotifyPoller=setInterval(spotifyPoll,5000);}catch(e){spotifyMessage(e.message);spotifySetConnected(false);}}
 }
 let spotifyLastPlaying=false;const spotifyShowOriginal=spotifyShow;spotifyShow=function(state){spotifyLastPlaying=Boolean(state?.is_playing);spotifyShowOriginal(state);};
 spotifyInit();
