@@ -65,12 +65,12 @@ async function searchLyrics() {
   $('results').innerHTML = '<p class="hint">Przeszukuję LRCLIB i sprawdzam alternatywne warianty zapytania…</p>';
   try {
     const queries = [q];
-    const split = q.split(/\\s+-\\s+|\\s+by\\s+/i).map(x => x.trim()).filter(Boolean);
+    const split = q.split(/\s+-\s+|\s+by\s+/i).map(x => x.trim()).filter(Boolean);
     if (split.length > 1) {
       queries.push(split[0]);
       queries.push(split.slice(1).join(' '));
     }
-    const words = q.split(/\\s+/).filter(Boolean);
+    const words = q.split(/\s+/).filter(Boolean);
     if (words.length >= 3) queries.push(words.slice(0, 2).join(' '));
 
     const uniqueQueries = [...new Set(queries)].slice(0, 4);
@@ -104,7 +104,7 @@ async function searchLyrics() {
       btn.innerHTML = `<span><strong>${escapeHTML(track.trackName)}</strong><span>${escapeHTML(track.artistName)} · ${escapeHTML(track.albumName || 'Album nieznany')}</span></span><em>${hasSynced ? 'SYNCED' : 'PLAIN'} · LRCLIB</em>`;
       btn.addEventListener('click', () => {
         displayTrack(track);
-        const lines = track.syncedLyrics ? parseLRC(track.syncedLyrics) : (track.plainLyrics || '').split(/\\r?\\n/).filter(Boolean).map(text => ({time:null,text}));
+        const lines = track.syncedLyrics ? parseLRC(track.syncedLyrics) : (track.plainLyrics || '').split(/\r?\n/).filter(Boolean).map(text => ({time:null,text}));
         renderLyrics(lines, Boolean(track.syncedLyrics && lines.length));
         $('results').innerHTML = `<p class="hint">Wybrano: ${escapeHTML(track.trackName)} · ${escapeHTML(track.artistName)} · tekst z LRCLIB</p>`;
       });
