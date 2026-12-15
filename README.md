@@ -22,3 +22,19 @@ Wystarczy hosting statyczny, np. Vercel. Funkcje audio i service worker najlepie
 
 ## Uwaga prawna
 LRCLIB i dostępność tekstu nie gwarantują praw do dowolnego komercyjnego wykorzystania tekstów. Przed uruchomieniem publicznej lub płatnej usługi należy sprawdzić warunki dostawców i uzyskać wymagane licencje. Użytkownik powinien dodawać wyłącznie audio, do którego ma odpowiednie prawa.
+
+## Integracja Spotify (etap 1)
+- Logowanie przez OAuth 2.0 Authorization Code with PKCE, bez Client Secret w kodzie przeglądarki.
+- Wyszukiwanie utworów w katalogu Spotify.
+- Wykrywanie aktualnie odtwarzanego utworu i pozycji przez Spotify Web API.
+- Przy wyborze utworu automatyczne wyszukiwanie tekstu w LRCLIB.
+
+### Konfiguracja
+1. Utwórz aplikację w Spotify Developer Dashboard.
+2. Skopiuj jej Client ID.
+3. W app.js zastąp PASTE_SPOTIFY_CLIENT_ID_HERE swoim Client ID.
+4. Dodaj dokładny Redirect URI: https://vibely-beryl-six.vercel.app/
+5. Zapisz zmiany i poczekaj na wdrożenie Vercel.
+6. Jeśli aplikacja jest w trybie Development, dodaj konto testowe w User Management, jeśli Spotify tego wymaga.
+
+Nie umieszczaj Client Secret w plikach frontendowych ani w publicznym repozytorium. Odczyt i sterowanie odtwarzaniem wymagają odpowiednich zgód użytkownika i aktywnej sesji Spotify. Pełny odtwarzacz Web Playback SDK wymaga Spotify Premium; w tej wersji odtwarzanie pozostaje w aplikacji Spotify, a Vibelyri odczytuje metadane i pozycję.
