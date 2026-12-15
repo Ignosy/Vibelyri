@@ -175,3 +175,76 @@ $('clearBtn').addEventListener('click', () => {
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 }
+
+/* Spotify OAuth 2.0 Authorization Code with PKCE. No Client Secret belongs in browser code. */
+const SPOTIFY_CLIENT_ID = 'PASTE_SPOTIFY_CLIENT_ID_HERE';
+const SPOTIFY_REDIRECT_URI = 'https://vibely-beryl-six.vercel.app/';
+const SPOTIFY_SCOPES = ['user-read-private','user-read-email','user-read-playback-state','user-read-currently-playing','user-modify-playback-state','streaming'].join(' ');
+const SPOTIFY_TOKEN_KEY='vibelyri_spotify_tokens', SPOTIFY_VERIFIER_KEY='vibelyri_spotify_verifier', SPOTIFY_STATE_KEY='vibelyri_spotify_state';
+let spotifyPlayer=null, spotifyPoller=null, lastSpotifyTrackId=null;
+
+function spotifyMessage(message){$('spotifyMessage').textContent=message;}
+function spotifyTime(ms){return timeLabel((Number(ms)||0)/1000);}
+function spotifyRandom(length=64){const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';const bytes=new Uint8Array(length);crypto.getRandomValues(bytes);return [...bytes].map(b=>chars[b%chars.length]).join('');}
+function spotifyB64(bytes){let s='';bytes.forEach(b=>s+=String.fromCharCode(b));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+async function spotifyHash(value){return spotifyB64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))));}
+function spotifyTokens(){try{return JSON.parse(sessionStorage.getItem(SPOTIFY_TOKEN_KEY)||'null');}catch{return null;}}
+function spotifySetConnected(yes){$('spotifyIndicator').textContent=yes?'CONNECTED':'DISCONNECTED';$('spotifyIndicator').classList.toggle('connected',yes);$('spotifyConnect').hidden=yes;$('spotifyDisconnect').hidden=!yes;}
+async function spotifyAuthorize(){
+ if(SPOTIFY_CLIENT_ID.startsWith('PASTE_')){spotifyMessage('Konfiguracja wymaga Client ID z Spotify Developer Dashboard. Zobacz instrukcję w README.');return;}
+ const verifier=spotifyRandom(96),state=spotifyRandom(32);sessionStorage.setItem(SPOTIFY_VERIFIER_KEY,verifier);sessionStorage.setItem(SPOTIFY_STATE_KEY,state);
+ const challenge=await spotifyHash(verifier);
+ const params=new URLSearchParams({client_id:SPOTIFY_CLIENT_ID,response_type:'code',redirect_uri:SPOTIFY_REDIRECT_URI,code_challenge_method:'S256',code_challenge:challenge,state,scope:SPOTIFY_SCOPES});
+ location.href='https://accounts.spotify.com/authorize?'+params.toString();
+}
+async function spotifyExchange(code){
+ const verifier=sessionStorage.getItem(SPOTIFY_VERIFIER_KEY);if(!verifier)throw Error('Brakuje PKCE. Rozpocznij logowanie ponownie.');
+ const body=new URLSearchParams({client_id:SPOTIFY_CLIENT_ID,grant_type:'authorization_code',code,redirect_uri:SPOTIFY_REDIRECT_URI,code_verifier:verifier});
+ const res=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});const data=await res.json();
+ if(!res.ok)throw Error(data.error_description||data.error||'Logowanie Spotify nie powiodło się.');
+ sessionStorage.setItem(SPOTIFY_TOKEN_KEY,JSON.stringify({...data,expires_at:Date.now()+data.expires_in*1000}));sessionStorage.removeItem(SPOTIFY_VERIFIER_KEY);sessionStorage.removeItem(SPOTIFY_STATE_KEY);
+}
+async function spotifyAccess(){
+ let t=spotifyTokens();if(!t?.access_token)throw Error('Połącz konto Spotify.');
+ if(Date.now()<t.expires_at-60000)return t.access_token;
+ if(!t.refresh_token)throw Error('Sesja wygasła. Połącz konto ponownie.');
+ const body=new URLSearchParams({client_id:SPOTIFY_CLIENT_ID,grant_type:'refresh_token',refresh_token:t.refresh_token});
+ const res=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});const data=await res.json();
+ if(!res.ok){sessionStorage.removeItem(SPOTIFY_TOKEN_KEY);throw Error('Sesja Spotify wygasła. Połącz konto ponownie.');}
+ t={...t,...data,expires_at:Date.now()+data.expires_in*1000};sessionStorage.setItem(SPOTIFY_TOKEN_KEY,JSON.stringify(t));return t.access_token;
+}
+async function spotifyApi(path,options={}){
+ const token=await spotifyAccess();const res=await fetch('https://api.spotify.com/v1'+path,{...options,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',...(options.headers||{})}});
+ if(res.status===204)return null;const data=await res.json().catch(()=>({}));if(!res.ok)throw Error(data.error?.message||'Spotify API: '+res.status);return data;
+}
+async function spotifySearch(){
+ const q=$('spotifySearch').value.trim();if(!q)return;$('spotifySearchBtn').disabled=true;$('spotifyResults').innerHTML='<p class="hint">Szukam w katalogu Spotify…</p>';
+ try{const data=await spotifyApi('/search?'+new URLSearchParams({q,type:'track',limit:'8'}));const tracks=data.tracks?.items||[];$('spotifyResults').innerHTML='';
+ if(!tracks.length){$('spotifyResults').innerHTML='<p class="hint">Nie znaleziono utworów.</p>';return;}
+ tracks.forEach(track=>{const artist=track.artists.map(a=>a.name).join(', '),btn=document.createElement('button');btn.className='result-item';btn.innerHTML='<span><strong>'+escapeHTML(track.name)+'</strong><span>'+escapeHTML(artist)+' · '+escapeHTML(track.album.name)+'</span></span><em>SPOTIFY</em>';
+ btn.addEventListener('click',()=>{$('trackSearch').value=track.name+' '+artist;displayTrack({trackName:track.name,artistName:artist});searchLyrics();if(track.album.images?.[0]?.url)$('cover').style.backgroundImage='url("'+track.album.images[0].url+'")';});$('spotifyResults').appendChild(btn);});
+ }catch(e){$('spotifyResults').innerHTML='<p class="hint">'+escapeHTML(e.message)+'</p>';}finally{$('spotifySearchBtn').disabled=false;}
+}
+function spotifyShow(state){
+ if(!state?.item){$('spotifyNow').hidden=true;spotifyMessage('Konto połączone. Włącz utwór w Spotify, aby wykryć odtwarzanie.');return;}
+ const track=state.item,artist=track.artists?.map(a=>a.name).join(', ')||'';$('spotifyNow').hidden=false;$('spotifyNowTitle').textContent=track.name||'Nieznany utwór';$('spotifyNowArtist').textContent=artist;
+ $('spotifyPosition').textContent=spotifyTime(state.progress_ms);$('spotifyDuration').textContent=spotifyTime(track.duration_ms);$('spotifyProgressBar').style.width=Math.min(100,(state.progress_ms/(track.duration_ms||1))*100)+'%';
+ if(track.id&&track.id!==lastSpotifyTrackId){lastSpotifyTrackId=track.id;$('trackSearch').value=track.name+' '+artist;displayTrack({trackName:track.name,artistName:artist});searchLyrics();}
+ spotifyMessage(state.is_playing?'Spotify odtwarza muzykę. Wykryto utwór i pozycję.':'Spotify połączone. Odtwarzanie wstrzymane.');
+}
+async function spotifyPoll(){try{const state=await spotifyApi('/me/player');if(state)spotifyShow(state);else{$('spotifyNow').hidden=true;spotifyMessage('Konto połączone. Nie wykryto aktywnego odtwarzania.');}}catch(e){spotifyMessage(e.message);}}
+async function spotifyDisconnect(){if(spotifyPoller)clearInterval(spotifyPoller);if(spotifyPlayer){await spotifyPlayer.disconnect();spotifyPlayer=null;}sessionStorage.removeItem(SPOTIFY_TOKEN_KEY);lastSpotifyTrackId=null;spotifySetConnected(false);$('spotifyNow').hidden=true;$('spotifyResults').innerHTML='';spotifyMessage('Konto Spotify odłączone w tej sesji.');}
+async function spotifyCallback(){
+ const p=new URLSearchParams(location.search),code=p.get('code');if(p.get('error')){spotifyMessage('Logowanie anulowane: '+p.get('error'));history.replaceState({},document.title,location.pathname);return;}
+ if(!code)return;if(p.get('state')!==sessionStorage.getItem(SPOTIFY_STATE_KEY)){spotifyMessage('Nieprawidłowy parametr state. Zaloguj się ponownie.');history.replaceState({},document.title,location.pathname);return;}
+ try{await spotifyExchange(code);}catch(e){spotifyMessage(e.message);}history.replaceState({},document.title,location.pathname);
+}
+async function spotifyInit(){
+ $('spotifyConnect').addEventListener('click',spotifyAuthorize);$('spotifyDisconnect').addEventListener('click',spotifyDisconnect);$('spotifySearchBtn').addEventListener('click',spotifySearch);$('spotifySearch').addEventListener('keydown',e=>{if(e.key==='Enter')spotifySearch();});
+ $('spotifyPlayPause').addEventListener('click',async()=>{try{await spotifyApi('/me/player/'+(spotifyLastPlaying?'pause':'play'),{method:'PUT'});}catch(e){spotifyMessage(e.message);}});
+ $('spotifyPrevious').addEventListener('click',async()=>{try{await spotifyApi('/me/player/previous',{method:'POST'});}catch(e){spotifyMessage(e.message);}});
+ $('spotifyNext').addEventListener('click',async()=>{try{await spotifyApi('/me/player/next',{method:'POST'});}catch(e){spotifyMessage(e.message);}});
+ await spotifyCallback();if(spotifyTokens()){try{await spotifyAccess();spotifySetConnected(true);await spotifyPoll();spotifyPoller=setInterval(spotifyPoll,5000);}catch(e){spotifyMessage(e.message);spotifySetConnected(false);}}
+}
+let spotifyLastPlaying=false;const spotifyShowOriginal=spotifyShow;spotifyShow=function(state){spotifyLastPlaying=Boolean(state?.is_playing);spotifyShowOriginal(state);};
+spotifyInit();
