@@ -1,0 +1,10 @@
+{
+  "name": "Vibelyri",
+  "short_name": "Vibelyri",
+  "description": "Music, in sync.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090912",
+  "theme_color": "#090912",
+  "icons": [{"src":"favicon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+}

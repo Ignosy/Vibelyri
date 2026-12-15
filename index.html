@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090912">
+  <meta name="description" content="Vibelyri — słuchaj muzyki i synchronizuj teksty piosenek.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <title>Vibelyri — feel every line</title>
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Vibelyri home"><span class="brand-mark">v</span><span>vibelyri<span class="brand-dot">.</span></span></a>
+    <nav><a href="#studio">Studio</a><a href="#how">Jak działa</a></nav>
+    <span class="top-pill"><i></i> EARLY ACCESS</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow"><span class="spark">✳</span> MUSIC, IN SYNC</div>
+      <h1>Feel every<br><span>single line.</span></h1>
+      <p class="hero-copy">Twoja muzyka. Twoje słowa. Każda linijka dokładnie tam, gdzie powinna być.</p>
+      <a class="primary-link" href="#studio">Otwórz studio <span>↘</span></a>
+      <div class="hero-note"><span class="pulse"></span> Stworzone dla tych, którzy słuchają uważniej.</div>
+    </section>
+
+    <section class="studio panel" id="studio">
+      <div class="section-head">
+        <div><div class="eyebrow">01 / YOUR MUSIC SPACE</div><h2>Music studio</h2></div>
+        <span class="status"><i></i> READY TO PLAY</span>
+      </div>
+      <div class="studio-grid">
+        <div class="left-column">
+          <div class="search-wrap">
+            <label for="trackSearch">Znajdź tekst piosenki</label>
+            <div class="search-line"><span class="search-icon">⌕</span><input id="trackSearch" type="search" placeholder="Tytuł lub wykonawca..." autocomplete="off"><button id="searchBtn">Szukaj</button></div>
+            <p class="hint">Wyszukiwanie tekstów z dostępnych źródeł LRCLIB.</p>
+          </div>
+          <div class="track-card">
+            <div class="cover" id="cover"><span>V.</span></div>
+            <div class="track-meta"><span class="mini-label">NOW PLAYING</span><strong id="trackTitle">Wybierz swój utwór</strong><span id="trackArtist">Twoja muzyka czeka</span></div>
+            <button class="icon-btn" id="clearBtn" title="Wyczyść utwór" aria-label="Wyczyść utwór">↺</button>
+          </div>
+          <div class="upload-box" id="dropZone">
+            <input id="audioFile" type="file" accept="audio/*" hidden>
+            <div class="upload-icon">♫</div><div><strong>Dodaj plik audio</strong><p>MP3, WAV, M4A i inne formaty obsługiwane przez przeglądarkę</p></div>
+            <button class="secondary-btn" id="chooseFile">Wybierz plik</button>
+          </div>
+          <div class="player">
+            <audio id="audio" preload="metadata"></audio>
+            <div class="player-top"><span id="currentTime">0:00</span><input id="seek" type="range" min="0" max="1000" value="0"><span id="duration">0:00</span></div>
+            <div class="player-controls">
+              <button class="subtle-control" id="backBtn" aria-label="Cofnij 10 sekund">↶ 10</button>
+              <button class="play-btn" id="playBtn" aria-label="Odtwórz">▶</button>
+              <button class="subtle-control" id="forwardBtn" aria-label="Przewiń 10 sekund">10 ↷</button>
+              <div class="volume"><span>VOL</span><input id="volume" type="range" min="0" max="1" step="0.01" value="0.85"></div>
+            </div>
+          </div>
+          <div class="results" id="results" aria-live="polite"></div>
+        </div>
+
+        <div class="lyrics-panel">
+          <div class="lyrics-head"><div><span class="mini-label">LIVE LYRICS</span><h3>Lyrics view</h3></div><span class="sync-tag" id="syncTag">WAITING</span></div>
+          <div class="lyrics-content" id="lyrics">
+            <div class="empty-lyrics"><div class="wave">〰</div><strong>Words will find their rhythm.</strong><p>Wyszukaj utwór albo dodaj plik audio i wybierz tekst.</p></div>
+          </div>
+          <div class="lyrics-foot"><span>LYRICS BY LRCLIB</span><span id="syncInfo">Synchronizacja oczekuje</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="how" id="how">
+      <div class="eyebrow">02 / SIMPLE BY DESIGN</div><h2>Muzyka prowadzi.<br><span>Tekst nadąża.</span></h2>
+      <div class="steps">
+        <article><b>01</b><h3>Znajdź utwór</h3><p>Wyszukaj tekst po tytule lub wykonawcy i wybierz właściwą wersję.</p></article>
+        <article><b>02</b><h3>Dodaj audio</h3><p>Odtwórz lokalny plik audio, do którego masz prawo dostępu.</p></article>
+        <article><b>03</b><h3>Wejdź w rytm</h3><p>Jeśli dostępny jest tekst z timestampami, Vibelyri podświetli aktualną linijkę.</p></article>
+      </div>
+    </section>
+  </main>
+  <footer><a class="brand" href="#"><span class="brand-mark">v</span><span>vibelyri<span class="brand-dot">.</span></span></a><span>Made for music people.</span><span>© 2026 Vibelyri</span></footer>
+  <script src="app.js"></script>
+</body>
+</html>
