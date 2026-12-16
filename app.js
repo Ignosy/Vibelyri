@@ -28,7 +28,7 @@ const lyricStyleDefaults = {
  stack:{size:112,speed:.55,glow:18,color:'#ff9455'},splitmotion:{size:112,speed:.5,glow:18,color:'#ff8245'},
  zoom:{size:124,speed:.42,glow:28,color:'#ff9b55'},blur:{size:112,speed:.7,glow:18,color:'#ff744d'},
  mirror:{size:112,speed:.65,glow:18,color:'#ff8a55'},oversize:{size:132,speed:.5,glow:16,color:'#ff7845'},
- rise:{size:112,speed:.6,glow:22,color:'#ffad52'},cinematic:{size:128,speed:.62,glow:30,color:'#ff3e1f'},reference:{size:112,speed:.48,glow:8,color:'#d9c6e8'}
+ rise:{size:112,speed:.6,glow:22,color:'#ffad52'},cinematic:{size:128,speed:.62,glow:30,color:'#ff3e1f'},reference:{size:154,speed:.72,glow:12,color:'#d9c6e8'}
 };
 let lyricStyleEdits = {};
 try { lyricStyleEdits = JSON.parse(localStorage.getItem('vibelyri-style-edits') || '{}') || {}; } catch { lyricStyleEdits = {}; }
@@ -369,6 +369,15 @@ function updateLyricsAt(seconds) {
       else break;
     }
   }
+  const nextWord = active >= 0 && activeWordIndex >= 0
+    ? document.querySelector('.lyric-line[data-index="' + active + '"] .lyric-word[data-word-index="' + activeWordIndex + '"]')
+    : null;
+  const previousWord = document.querySelector('.lyric-word.current-word');
+  if (previousWord && previousWord !== nextWord) {
+    previousWord.classList.remove('current-word','active-word');
+    previousWord.classList.add('word-leaving');
+    previousWord.addEventListener('animationend', () => previousWord.classList.remove('word-leaving'), {once:true});
+  }
   document.querySelectorAll('.lyric-word').forEach(el => {
     const rowIndex = Number(el.closest('.lyric-line')?.dataset.index);
     const wordIndex = Number(el.dataset.wordIndex);
@@ -385,7 +394,7 @@ function updateLyricsAt(seconds) {
       const area = el.closest('.lyrics-content');
       const available = Math.max(180, (area?.clientWidth || 320) - 48);
       const sizeFactor = 0.58;
-      const maxSize = ['slide','stack','splitmotion','blur','mirror','rise','cinematic','reference'].includes(activeLyricStyle) ? 148 : 128;
+      const maxSize = 190;
       const estimated = Math.min(maxSize, Math.max(46, available / Math.max(2.4, word.length * sizeFactor)));
       el.style.setProperty('--word-size', estimated + 'px');
       el.dataset.echo = word;
