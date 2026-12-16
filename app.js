@@ -4,6 +4,45 @@ let lyricRows = [];
 let selectedTrack = null;
 let objectUrl = null;
 let isSeeking = false;
+let audioContext = null, audioAnalyser = null, audioSourceNode = null, audioAnalysisFrame = 0;
+function startAudioReactivity() {
+  if (!audioContext) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    try {
+      audioContext = new AudioContextClass();
+      audioAnalyser = audioContext.createAnalyser();
+      audioAnalyser.fftSize = 1024;
+      audioAnalyser.smoothingTimeConstant = .78;
+      audioSourceNode = audioContext.createMediaElementSource(audio);
+      audioSourceNode.connect(audioAnalyser);
+      audioAnalyser.connect(audioContext.destination);
+    } catch (error) { console.warn('Audio visualizer unavailable:', error); return; }
+  }
+  audioContext.resume().catch(() => {});
+  if (audioAnalysisFrame) cancelAnimationFrame(audioAnalysisFrame);
+  const bins = new Uint8Array(audioAnalyser.frequencyBinCount);
+  const tick = () => {
+    if (!audioAnalyser || audio.paused || audio.ended) { audioAnalysisFrame = 0; return; }
+    audioAnalyser.getByteFrequencyData(bins);
+    const average = (from,to) => {
+      let total=0,count=0;
+      for(let i=from;i<Math.min(to,bins.length);i++){total+=bins[i];count++;}
+      return count ? total/(count*255) : 0;
+    };
+    const bass = Math.min(1,average(1,9)*2.1);
+    const mids = Math.min(1,average(9,65)*1.8);
+    const highs = Math.min(1,average(65,220)*2.2);
+    const stage = document.querySelector('.lyrics-panel .lyrics-content');
+    if(stage) {
+      stage.style.setProperty('--audio-bass',bass.toFixed(3));
+      stage.style.setProperty('--audio-mids',mids.toFixed(3));
+      stage.style.setProperty('--audio-highs',highs.toFixed(3));
+    }
+    audioAnalysisFrame=requestAnimationFrame(tick);
+  };
+  audioAnalysisFrame=requestAnimationFrame(tick);
+}
 
 function timeLabel(seconds) {
   if (!Number.isFinite(seconds)) return '0:00';
@@ -28,7 +67,7 @@ const lyricStyleDefaults = {
  stack:{size:112,speed:.55,glow:18,color:'#ff9455'},splitmotion:{size:112,speed:.5,glow:18,color:'#ff8245'},
  zoom:{size:124,speed:.42,glow:28,color:'#ff9b55'},blur:{size:112,speed:.7,glow:18,color:'#ff744d'},
  mirror:{size:112,speed:.65,glow:18,color:'#ff8a55'},oversize:{size:132,speed:.5,glow:16,color:'#ff7845'},
- rise:{size:112,speed:.6,glow:22,color:'#ffad52'},cinematic:{size:128,speed:.62,glow:30,color:'#ff3e1f'},reference:{size:154,speed:.72,glow:12,color:'#d9c6e8'}
+ rise:{size:112,speed:.6,glow:22,color:'#ffad52'},cinematic:{size:128,speed:.62,glow:30,color:'#ff3e1f'},reference:{size:154,speed:.72,glow:12,color:'#d9c6e8',background:'#9b8960'}
 };
 let lyricStyleEdits = {};
 try { lyricStyleEdits = JSON.parse(localStorage.getItem('vibelyri-style-edits') || '{}') || {}; } catch { lyricStyleEdits = {}; }
@@ -47,6 +86,8 @@ function applyLyricStyleEditor() {
  const controls=[['styleSize','size','styleSizeValue',v=>v+' px'],['styleSpeed','speed','styleSpeedValue',v=>Number(v).toFixed(2).replace('.',',')+' s'],['styleGlow','glow','styleGlowValue',v=>String(v)]];
  controls.forEach(([id,key,value,format])=>{if($(id)) $(id).value=edit[key];if($(value)) $(value).textContent=format(edit[key]);});
  if($('styleColor')) $('styleColor').value=edit.color;
+ if($('styleBackgroundColor')) $('styleBackgroundColor').value=edit.background || '#77705d';
+ if(panel) panel.style.setProperty('--custom-bg-accent',edit.background || '#77705d');
 }
 function saveLyricStyleEdit(key,value) {
  lyricStyleEdits[activeLyricStyle]={...getLyricStyleEdit(),[key]:value};
@@ -353,7 +394,9 @@ $('playBtn').addEventListener('click', async () => {
   if (!audio.src) { $('audioFile').click(); return; }
   if (audio.paused) { try { await audio.play(); } catch {} } else audio.pause();
 });
-audio.addEventListener('play', () => $('playBtn').textContent = 'Ⅱ');
+audio.addEventListener('play', () => { $('playBtn').textContent = 'Ⅱ'; startAudioReactivity(); });
+audio.addEventListener('pause', () => { if(audioAnalysisFrame) cancelAnimationFrame(audioAnalysisFrame); audioAnalysisFrame=0; });
+audio.addEventListener('ended', () => { if(audioAnalysisFrame) cancelAnimationFrame(audioAnalysisFrame); audioAnalysisFrame=0; });
 audio.addEventListener('pause', () => $('playBtn').textContent = '▶');
 audio.addEventListener('loadedmetadata', () => $('duration').textContent = timeLabel(audio.duration));
 function updateLyricsAt(seconds) {
@@ -413,6 +456,7 @@ function updateLyricsAt(seconds) {
         : activeLyricStyle === 'rainfall' ? (alternating ? 'center-high' : 'center-low')
         : activeLyricStyle === 'mirror' ? (alternating ? 'normal' : 'flipped')
         : activeLyricStyle === 'splitmotion' ? (alternating ? 'split-left' : 'split-right')
+        : activeLyricStyle === 'reference' ? (['right','left','right','right','right','left','left','left','right','right','right','left','left'][flatIndex % 13])
         : 'center';
     }
   });
@@ -589,6 +633,7 @@ document.querySelectorAll('[data-lyric-style]').forEach(button => {
   Number(event.target.value)
 )));
 $('styleColor')?.addEventListener('input', event => saveLyricStyleEdit('color', event.target.value));
+$('styleBackgroundColor')?.addEventListener('input', event => saveLyricStyleEdit('background', event.target.value));
 $('styleReset')?.addEventListener('click', () => {
   delete lyricStyleEdits[activeLyricStyle];
   try { localStorage.setItem('vibelyri-style-edits', JSON.stringify(lyricStyleEdits)); } catch {}
