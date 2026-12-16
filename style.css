@@ -1688,3 +1688,39 @@ footer{border-color:#ffffff12;color:#777381}
 @media(prefers-reduced-motion:reduce) {
  .lyrics-panel[data-style] .lyrics-content:before,.lyrics-panel[data-style] .lyrics-content:after {animation:none!important}
 }
+
+
+/* Expanded colour studio: richer controls with a clear hierarchy. */
+.lyric-customizer{padding:clamp(18px,3vw,30px)!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:22px!important;background:linear-gradient(145deg,rgba(23,23,31,.92),rgba(10,10,15,.9))!important}
+.customizer-heading{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.customizer-heading strong{font:600 clamp(18px,2vw,24px) 'Space Grotesk',sans-serif;color:#fff}
+.style-editor{grid-template-columns:minmax(180px,.7fr) minmax(0,2.4fr) auto!important;align-items:start!important;gap:22px!important;padding:22px 0!important}
+.style-editor-controls{grid-template-columns:repeat(3,minmax(130px,1fr))!important;gap:18px 20px!important}
+.editor-control{padding:12px!important;border:1px solid rgba(255,255,255,.07);border-radius:13px;background:rgba(255,255,255,.025);font-size:11px!important}
+.editor-control>span{min-height:26px;align-items:center}
+.editor-control b{font-size:12px!important}
+.editor-control input[type=range]{accent-color:#c5a5e8;height:5px}
+.editor-color input{height:42px!important;cursor:pointer;border-radius:10px!important}
+.editor-reset{padding:12px 15px!important;align-self:start}
+.audio-reactivity-editor{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 20px;align-items:center;margin:16px 0 22px;padding:20px;border:1px solid rgba(173,190,170,.16);border-radius:16px;background:linear-gradient(110deg,rgba(129,153,132,.08),rgba(183,160,204,.07))}
+.audio-reactivity-editor>div:first-child{display:flex;flex-direction:column;gap:7px}
+.audio-reactivity-editor strong{font:600 16px 'Space Grotesk',sans-serif;color:#f5f2fa}
+.audio-reactivity-editor small{max-width:680px;color:#a8a5b4;line-height:1.55;font-size:11px}
+.audio-capture-actions{display:flex;gap:8px;flex-wrap:wrap}
+.audio-capture-actions button{border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:11px 14px;background:#171720;color:#f4f1fa;font-size:11px;cursor:pointer}
+.audio-capture-actions button:first-child{background:#d7c3ec;color:#17121d;border-color:transparent;font-weight:700}
+.audio-reactivity-editor p{grid-column:1/-1;margin:0;color:#a8a5b4;font:10px/1.5 'DM Mono',monospace}
+.lyrics-panel .lyrics-content{background-color:var(--custom-bg-base,#08090d)!important}
+.lyrics-panel[data-style] .lyrics-content{
+ background:
+  radial-gradient(ellipse calc(27% + var(--audio-bass,0)*17%) calc(23% + var(--audio-bass,0)*15%) at 16% 26%,color-mix(in srgb,var(--custom-bg-accent,#9b8960) calc(var(--custom-bg-intensity,.72)*55% + var(--audio-bass,0)*25%),transparent),transparent 76%),
+  radial-gradient(ellipse calc(24% + var(--audio-highs,0)*16%) calc(20% + var(--audio-highs,0)*14%) at 84% 72%,color-mix(in srgb,var(--custom-bg-secondary,#a9c5b4) calc(var(--custom-bg-intensity,.72)*48% + var(--audio-highs,0)*22%),transparent),transparent 78%),
+  radial-gradient(ellipse 42% 38% at 50% 50%,color-mix(in srgb,var(--custom-bg-base,#08090d) 65%,#28242d),transparent 80%),
+  var(--custom-bg-base,#08090d)!important;
+}
+.lyrics-panel .lyrics-content:before,.lyrics-panel .lyrics-content:after{filter:blur(var(--custom-bg-blur,34px))!important}
+.lyrics-panel .lyrics-content:before{opacity:calc(var(--custom-bg-intensity,.72) + var(--audio-bass,0)*.28)!important}
+.lyrics-panel .lyrics-content:after{opacity:calc(var(--custom-bg-intensity,.72)*.82 + var(--audio-highs,0)*.3)!important}
+@media(max-width:900px){.style-editor{grid-template-columns:1fr!important}.style-editor-controls{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:600px){.style-editor-controls{grid-template-columns:1fr 1fr!important}.audio-reactivity-editor{grid-template-columns:1fr}.audio-capture-actions{width:100%}.audio-capture-actions button{flex:1}}
+@media(max-width:390px){.style-editor-controls{grid-template-columns:1fr!important}}
