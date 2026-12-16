@@ -1518,7 +1518,7 @@ footer{border-color:#ffffff12;color:#777381}
 
 
 /* CONTINUOUS WORD FLOW + SHARED MOVING ATMOSPHERE */
-.lyrics-panel .lyrics-content {
+.lyrics-panel[data-style] .lyrics-content {
   background:
     radial-gradient(ellipse 42% 34% at 18% 22%,rgba(177,154,199,.18),transparent 75%),
     radial-gradient(ellipse 38% 30% at 82% 76%,rgba(173,151,87,.16),transparent 76%),
