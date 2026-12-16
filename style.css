@@ -1614,6 +1614,26 @@ footer{border-color:#ffffff12;color:#777381}
 }
 
 
+
+/* User-selected color controls all visible text effects, not only the main glyph. */
+.lyrics-panel[data-style] .lyric-word,
+.lyrics-panel[data-style] .lyric-word.current-word {
+ color:var(--user-text-color,var(--custom-word-color,var(--lyric-main,#fff)))!important;
+ text-shadow:0 0 var(--custom-glow,18px) color-mix(in srgb,var(--user-glow-color,var(--custom-word-color,#fff)) 62%,transparent),0 3px 22px color-mix(in srgb,var(--user-shadow-color,var(--custom-word-color,#fff)) 28%,transparent)!important;
+ -webkit-text-stroke-color:color-mix(in srgb,var(--user-accent-color,var(--custom-word-color,#fff)) 40%,transparent)!important;
+}
+.lyrics-panel[data-style] .lyric-word:before,
+.lyrics-panel[data-style] .lyric-word:after {
+ color:color-mix(in srgb,var(--user-text-color,var(--custom-word-color,#fff)) 76%,white)!important;
+ text-shadow:0 0 14px color-mix(in srgb,var(--user-glow-color,var(--custom-word-color,#fff)) 48%,transparent)!important;
+}
+.lyrics-panel[data-style] .lyrics-content:before {
+ transform:scale(calc(1 + var(--audio-bass,0)*.32)) translate3d(calc(var(--audio-bass,0)*-12px),calc(var(--audio-bass,0)*8px),0)!important;
+}
+.lyrics-panel[data-style] .lyrics-content:after {
+ transform:scale(calc(1 + var(--audio-highs,0)*.24)) translate3d(calc(var(--audio-highs,0)*14px),calc(var(--audio-mids,0)*-10px),0)!important;
+}
+
 /* DYNAMIC MUSIC-RESPONSIVE ATMOSPHERE + REFERENCE WORD PATH */
 .lyrics-panel[data-style] .lyrics-content {
   --audio-bass:0;
