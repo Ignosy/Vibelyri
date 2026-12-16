@@ -75,17 +75,7 @@ function applyLyricPalette(palette) {
   activeLyricPalette = palette;
   const panel = document.querySelector('.lyrics-panel');
   if (panel) panel.dataset.palette = palette;
-  
-['styleSize','styleSpeed','styleGlow'].forEach(id=>$(id)?.addEventListener('input',e=>saveLyricStyleEdit(id==='styleSize'?'size':id==='styleSpeed'?'speed':'glow',Number(e.target.value))));
-$('styleColor')?.addEventListener('input',e=>saveLyricStyleEdit('color',e.target.value));
-$('styleReset')?.addEventListener('click',()=>{
- delete lyricStyleEdits[activeLyricStyle];
- try {localStorage.setItem('vibelyri-style-edits',JSON.stringify(lyricStyleEdits));} catch {}
- applyLyricStyleEditor();
- const now=selectedTrack?.spotifyUri ? (spotifyPositionMs+(spotifyIsPlaying?Date.now()-spotifyPositionAt:0))/1000 : audio.currentTime;
- updateLyricsAt(now);
-});
-document.querySelectorAll('[data-lyric-palette]').forEach(button => {
+  document.querySelectorAll('[data-lyric-palette]').forEach(button => {
     const selected = button.dataset.lyricPalette === palette;
     button.classList.toggle('selected', selected);
     button.setAttribute('aria-pressed', String(selected));
@@ -575,6 +565,18 @@ async function spotifyInit(){
 let spotifyLastPlaying=false;const spotifyShowOriginal=spotifyShow;spotifyShow=function(state){spotifyLastPlaying=Boolean(state?.is_playing);spotifyShowOriginal(state);};
 document.querySelectorAll('[data-lyric-style]').forEach(button => {
   button.addEventListener('click', () => applyLyricStyle(button.dataset.lyricStyle));
+});
+['styleSize','styleSpeed','styleGlow'].forEach(id => $(id)?.addEventListener('input', event => saveLyricStyleEdit(
+  id === 'styleSize' ? 'size' : id === 'styleSpeed' ? 'speed' : 'glow',
+  Number(event.target.value)
+)));
+$('styleColor')?.addEventListener('input', event => saveLyricStyleEdit('color', event.target.value));
+$('styleReset')?.addEventListener('click', () => {
+  delete lyricStyleEdits[activeLyricStyle];
+  try { localStorage.setItem('vibelyri-style-edits', JSON.stringify(lyricStyleEdits)); } catch {}
+  applyLyricStyleEditor();
+  const now = selectedTrack?.spotifyUri ? (spotifyPositionMs + (spotifyIsPlaying ? Date.now() - spotifyPositionAt : 0)) / 1000 : audio.currentTime;
+  updateLyricsAt(now);
 });
 document.querySelectorAll('[data-lyric-palette]').forEach(button => {
   button.addEventListener('click', () => applyLyricPalette(button.dataset.lyricPalette));
