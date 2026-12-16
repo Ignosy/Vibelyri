@@ -17,7 +17,7 @@ let activeLyricPalette = 'white';
 let lyricOrientation = 'bottom';
 let lyricRainEnabled = false;
 function applyLyricStyle(style) {
-  const allowed = ['bloom','spotlight','drift','echo','rainfall','kinetic','neon','typewriter','press','orbit'];
+  const allowed = ['bloom','spotlight','drift','echo','rainfall','kinetic','neon','typewriter','press','orbit','mosaic'];
   if (!allowed.includes(style)) return;
   activeLyricStyle = style;
   const panel = document.querySelector('.lyrics-panel');
@@ -315,6 +315,32 @@ $('playBtn').addEventListener('click', async () => {
 audio.addEventListener('play', () => $('playBtn').textContent = 'Ⅱ');
 audio.addEventListener('pause', () => $('playBtn').textContent = '▶');
 audio.addEventListener('loadedmetadata', () => $('duration').textContent = timeLabel(audio.duration));
+function updateMosaicStage(activeRowIndex, activeWordIndex) {
+  const stage = $('mosaicStage');
+  if (!stage) return;
+  if (activeRowIndex < 0 || activeWordIndex < 0 || !lyricRows[activeRowIndex]?.words?.length) {
+    stage.dataset.ready = 'false';
+    return;
+  }
+  let globalIndex = activeWordIndex;
+  for (let i = 0; i < activeRowIndex; i++) globalIndex += lyricRows[i]?.words?.length || 0;
+  const sequence = lyricRows.flatMap(row => (row.words || []).map(word => String(word.text || '')));
+  const offsets = [-6, -3, -1, 0, 1, 3, 5, 7];
+  const tiles = stage.querySelectorAll('.mosaic-tile');
+  tiles.forEach((tile, i) => {
+    const index = Math.max(0, Math.min(sequence.length - 1, globalIndex + offsets[i]));
+    const word = sequence[index] || sequence[globalIndex] || '';
+    const target = tile.querySelector('.mosaic-word');
+    if (target && target.textContent !== word) {
+      target.textContent = word;
+      tile.classList.remove('word-arrive');
+      void target.offsetWidth;
+      tile.classList.add('word-arrive');
+    }
+    tile.dataset.current = String(offsets[i] === 0);
+  });
+  stage.dataset.ready = 'true';
+}
 function updateLyricsAt(seconds) {
   if (!lyricRows.length || !lyricRows.some(row => row.time != null) || !Number.isFinite(seconds)) return;
   let active = -1;
@@ -328,6 +354,7 @@ function updateLyricsAt(seconds) {
       else break;
     }
   }
+  updateMosaicStage(active, activeWordIndex);
   document.querySelectorAll('.lyric-word').forEach(el => {
     const rowIndex = Number(el.closest('.lyric-line')?.dataset.index);
     const wordIndex = Number(el.dataset.wordIndex);
