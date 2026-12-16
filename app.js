@@ -779,10 +779,7 @@ let spotifyLastPlaying=false;const spotifyShowOriginal=spotifyShow;spotifyShow=f
 document.querySelectorAll('[data-lyric-style]').forEach(button => {
   button.addEventListener('click', () => applyLyricStyle(button.dataset.lyricStyle));
 });
-['styleSize','styleSpeed','styleGlow'].forEach(id => $(id)?.addEventListener('input', event => saveLyricStyleEdit(
-  id === 'styleSize' ? 'size' : id === 'styleSpeed' ? 'speed' : 'glow',
-  Number(event.target.value)
-)));
+// Visual appearance is controlled by the unified palette; no per-colour sliders.
 $('captureTabAudio')?.addEventListener('click', startSpotifyTabCapture);
 $('stopTabAudio')?.addEventListener('click', () => stopSpotifyTabCapture(true));
 document.querySelectorAll('[data-lyric-palette]').forEach(button => {
