@@ -1517,6 +1517,33 @@ footer{border-color:#ffffff12;color:#777381}
 }
 
 
+
+/* STYLE 15: the three words travel through consecutive positions in the same path. */
+.lyrics-panel[data-style="reference"] .lyric-word.current-word:before,
+.lyrics-panel[data-style="reference"] .lyric-word.current-word:after {
+  transition:left .72s cubic-bezier(.2,.82,.22,1),top .72s cubic-bezier(.2,.82,.22,1),bottom .72s cubic-bezier(.2,.82,.22,1),opacity .45s ease;
+}
+.lyrics-panel[data-style="reference"] .lyric-word.current-word:before {left:50%;}
+.lyrics-panel[data-style="reference"] .lyric-word.current-word:after {left:50%;}
+.lyrics-panel[data-style="reference"] .lyric-word.current-word[data-previous-position="right"]:before,
+.lyrics-panel[data-style="reference"] .lyric-word.current-word[data-next-position="right"]:after {left:66%;}
+.lyrics-panel[data-style="reference"] .lyric-word.current-word[data-previous-position="left"]:before,
+.lyrics-panel[data-style="reference"] .lyric-word.current-word[data-next-position="left"]:after {left:34%;}
+.lyrics-panel[data-style="reference"] .lyric-word.current-word.reference-step:before {
+  animation:referenceUpperTravel .72s cubic-bezier(.2,.82,.22,1) both;
+}
+.lyrics-panel[data-style="reference"] .lyric-word.current-word.reference-step:after {
+  animation:referenceLowerTravel .72s cubic-bezier(.2,.82,.22,1) both;
+}
+@keyframes referenceUpperTravel {
+  from {opacity:.15;translate:0 12px;}
+  to {opacity:.9;translate:0 0;}
+}
+@keyframes referenceLowerTravel {
+  from {opacity:.15;translate:0 -12px;}
+  to {opacity:.92;translate:0 0;}
+}
+
 /* CONTINUOUS WORD FLOW + SHARED MOVING ATMOSPHERE */
 .lyrics-panel[data-style] .lyrics-content {
   background:
