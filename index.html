@@ -14,7 +14,7 @@
   <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
   <header class="topbar">
     <a class="brand" href="#" aria-label="Vibelyri home"><span class="brand-mark">v</span><span>vibelyri<span class="brand-dot">.</span></span></a>
-    <nav><a href="#studio">Studio</a><a href="#styles">Styles</a><a href="#how">Jak działa</a></nav>
+    <nav><a href="#studio">Studio</a><a href="#styles">Wygląd</a><a href="#how">Jak działa</a></nav>
     <span class="top-pill"><i></i> EARLY ACCESS</span>
   </header>
 
@@ -22,7 +22,7 @@
     <section class="hero">
       <div class="eyebrow"><span class="spark">✳</span> MUSIC, IN SYNC</div>
       <h1>Feel every<br><span>single line.</span></h1>
-      <p class="hero-copy">Twoja muzyka. Twoje słowa. Każda linijka dokładnie tam, gdzie powinna być.</p>
+      <p class="hero-copy">Jedno miejsce dla muzyki, tekstu i wizualizacji, która nadąża za każdym słowem.</p>
       <a class="primary-link" href="#studio">Otwórz studio <span>↘</span></a>
       <div class="hero-note"><span class="pulse"></span> Stworzone dla tych, którzy słuchają uważniej.</div>
     </section>
@@ -41,20 +41,10 @@
             <div class="spotify-search"><label for="spotifySearch">Szukaj w katalogu Spotify</label><div class="search-line"><span class="search-icon">⌕</span><input id="spotifySearch" type="search" placeholder="Wykonawca lub tytuł..." autocomplete="off"><button id="spotifySearchBtn">Szukaj</button></div><div id="spotifyResults" class="results"></div></div>
             <div class="spotify-now" id="spotifyNow" hidden><span class="mini-label">SPOTIFY NOW PLAYING</span><strong id="spotifyNowTitle"></strong><span id="spotifyNowArtist"></span><div class="spotify-progress"><span id="spotifyPosition">0:00</span><div><i id="spotifyProgressBar"></i></div><span id="spotifyDuration">0:00</span></div><div class="spotify-player-actions"><button id="spotifyPlayPause">Ⅱ / ▶</button><button id="spotifyPrevious">⏮</button><button id="spotifyNext">⏭</button></div></div>
           </div>
-          <div class="search-wrap">
-            <label for="trackSearch">Znajdź tekst piosenki</label>
-            <div class="search-line"><span class="search-icon">⌕</span><input id="trackSearch" type="search" placeholder="Tytuł lub wykonawca..." autocomplete="off"><button id="searchBtn">Szukaj</button></div>
-            <p class="hint">Wyszukiwanie tekstów w LRCLIB z kilkoma wariantami zapytania. Dodatkowe źródła wymagają oficjalnego dostępu i licencji.</p>
-          </div>
           <div class="track-card">
             <div class="cover" id="cover"><span>V.</span></div>
             <div class="track-meta"><span class="mini-label">NOW PLAYING</span><strong id="trackTitle">Wybierz swój utwór</strong><span id="trackArtist">Twoja muzyka czeka</span></div>
             <button class="icon-btn" id="clearBtn" title="Wyczyść utwór" aria-label="Wyczyść utwór">↺</button>
-          </div>
-          <div class="upload-box" id="dropZone">
-            <input id="audioFile" type="file" accept="audio/*" hidden>
-            <div class="upload-icon">♫</div><div><strong>Opcjonalnie: dodaj własny plik audio</strong><p>Alternatywa dla Spotify: MP3, WAV, M4A i inne formaty obsługiwane przez przeglądarkę</p></div>
-            <button class="secondary-btn" id="chooseFile">Wybierz plik</button>
           </div>
           <div class="player">
             <audio id="audio" preload="metadata"></audio>
@@ -66,13 +56,12 @@
               <div class="volume"><span>VOL</span><input id="volume" type="range" min="0" max="1" step="0.01" value="0.85"></div>
             </div>
           </div>
-          <div class="results" id="results" aria-live="polite"></div>
         </div>
 
         <div class="lyrics-panel">
           <div class="lyrics-head"><div><span class="mini-label">LIVE LYRICS</span><h3>Lyrics view</h3></div><span class="sync-tag" id="syncTag">WAITING</span></div>
           <div class="lyrics-content" id="lyrics">
-            <div class="empty-lyrics"><div class="wave">〰</div><strong>Words will find their rhythm.</strong><p>Wyszukaj utwór albo dodaj plik audio i wybierz tekst.</p></div>
+            <div class="empty-lyrics"><div class="wave">〰</div><strong>Words will find their rhythm.</strong><p>Połącz Spotify i rozpocznij odtwarzanie, aby zobaczyć tekst.</p></div>
           </div>
           <div class="lyrics-foot"><span>LYRICS SOURCE: LRCLIB</span><span id="syncInfo">Synchronizacja oczekuje</span></div>
         </div>
@@ -82,7 +71,7 @@
 
     <section class="styles-section panel" id="styles">
       <div class="section-head">
-        <div><div class="eyebrow">02 / MAKE IT YOURS</div><h2>Lyric styles</h2></div>
+        <div><div class="eyebrow">02 / MAKE IT YOURS</div><h2>Lyric visualizer</h2></div>
         <span class="status"><i></i> LIVE CUSTOMIZATION</span>
       </div>
       <p class="styles-intro">Zbuduj własny wygląd tekstu. Każda zmiana pojawia się od razu w wizualizerze tekstu.</p>
@@ -97,10 +86,10 @@
       <div class="lyric-customizer">
         <div class="customizer-heading"><span class="mini-label">03 / TYPOGRAPHY & COLOUR</span><strong>Customize your lyrics</strong></div>
         <div class="customizer-row orientation-row">
-          <div class="customizer-label"><strong>Orientacja tekstu</strong><small>Wybierz kierunek wyświetlania słowa.</small></div>
+          <div class="customizer-label"><strong>Położenie wizualizera</strong><small>Wybierz miejsce panelu z animowanym tekstem.</small></div>
           <div class="segmented-options">
-            <button type="button" class="selected" data-lyric-orientation="horizontal" aria-pressed="true">↔ Poziomo</button>
-            <button type="button" data-lyric-orientation="vertical" aria-pressed="false">↕ Pionowo</button>
+            <button type="button" data-lyric-orientation="right" aria-pressed="false">↗ Po prawej</button>
+            <button type="button" class="selected" data-lyric-orientation="bottom" aria-pressed="true">↓ Na dole</button>
           </div>
         </div>
         <div class="customizer-row palette-row">
@@ -130,6 +119,26 @@
         <article><b>02</b><h3>Odtwórz muzykę</h3><p>Uruchom utwór w Vibelyri lub wybierz urządzenie Vibelyri w Spotify Connect.</p></article>
         <article><b>03</b><h3>Śledź tekst</h3><p>Vibelyri dopasuje tekst z timestampami do pozycji odtwarzania Spotify.</p></article>
       </div>
+    </section>
+    <section class="optional-tools panel" id="extras">
+      <div class="section-head"><div><div class="eyebrow">04 / OPTIONAL TOOLS</div><h2>Dodatkowe możliwości</h2></div><span class="status">OPTIONAL</span></div>
+      <p class="styles-intro">Nie musisz z nich korzystać. Główne studio działa ze Spotify, a te narzędzia są dostępne, gdy ich potrzebujesz.</p>
+      <details class="extras-details">
+        <summary><span><b>Wyszukiwanie tekstów i własne audio</b><small>LRCLIB, import plików MP3, WAV i M4A</small></span><i>＋</i></summary>
+        <div class="extras-content">
+          <div class="search-wrap">
+            <label for="trackSearch">Znajdź tekst piosenki</label>
+            <div class="search-line"><span class="search-icon">⌕</span><input id="trackSearch" type="search" placeholder="Tytuł lub wykonawca..." autocomplete="off"><button id="searchBtn">Szukaj</button></div>
+            <p class="hint">Wyszukiwanie tekstów w LRCLIB. Dostępność tekstu i znaczników czasu zależy od utworu.</p>
+          </div>
+          <div class="upload-box" id="dropZone">
+            <input id="audioFile" type="file" accept="audio/*" hidden>
+            <div class="upload-icon">♫</div><div><strong>Dodaj własny plik audio</strong><p>Alternatywa dla Spotify: MP3, WAV, M4A i inne formaty obsługiwane przez przeglądarkę.</p></div>
+            <button class="secondary-btn" id="chooseFile">Wybierz plik</button>
+          </div>
+          <div class="results" id="results" aria-live="polite"></div>
+        </div>
+      </details>
     </section>
   </main>
   <footer><a class="brand" href="#"><span class="brand-mark">v</span><span>vibelyri<span class="brand-dot">.</span></span></a><span>Made for music people.</span><span>© 2026 Vibelyri</span></footer>
