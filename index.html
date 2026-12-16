@@ -103,9 +103,18 @@
             <label class="editor-control"><span>Poświata <b id="styleGlowValue">22</b></span><input id="styleGlow" type="range" min="0" max="48" step="1" value="22"></label>
             <label class="editor-control editor-color"><span>Kolor tekstu</span><input id="styleColor" type="color" value="#ffffff"></label>
             <label class="editor-control editor-color"><span>Kolor światła tła</span><input id="styleBackgroundColor" type="color" value="#77705d"></label>
+          <label class="editor-control editor-color"><span>Kolor bazowy tła</span><input id="styleBackgroundBase" type="color" value="#08090d"></label>
+          <label class="editor-control editor-color"><span>Drugi kolor tła</span><input id="styleBackgroundSecondary" type="color" value="#a9c5b4"></label>
+          <label class="editor-control"><span>Intensywność tła <b id="styleBackgroundIntensityValue">72%</b></span><input id="styleBackgroundIntensity" type="range" min="0" max="100" step="1" value="72"></label>
+          <label class="editor-control"><span>Rozmycie tła <b id="styleBackgroundBlurValue">34 px</b></span><input id="styleBackgroundBlur" type="range" min="0" max="80" step="1" value="34"></label>
           </div>
           <button type="button" class="editor-reset" id="styleReset">Resetuj ten styl</button>
-        </div>\n        <div class="customizer-row orientation-row">
+        </div>\n        <div class="audio-reactivity-editor">
+          <div><span class="mini-label">LIVE AUDIO INPUT</span><strong>Reakcja tła na muzykę</strong><small>Na komputerze możesz przechwycić dźwięk udostępnianej karty Spotify. Wybierz kartę z muzyką i zaznacz udostępnianie audio.</small></div>
+          <div class="audio-capture-actions"><button type="button" id="captureTabAudio">Przechwytuj dźwięk karty</button><button type="button" id="stopTabAudio">Zatrzymaj</button></div>
+          <p id="audioCaptureStatus" aria-live="polite">Analiza lokalnego pliku audio jest dostępna automatycznie. Przechwytywanie karty wymaga obsługiwanej przeglądarki desktopowej.</p>
+        </div>
+        <div class="customizer-row orientation-row">
           <div class="customizer-label"><strong>Położenie wizualizera</strong><small>Wybierz miejsce panelu z animowanym tekstem.</small></div>
           <div class="segmented-options">
             <button type="button" data-lyric-orientation="right" aria-pressed="false">↗ Po prawej</button>
