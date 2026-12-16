@@ -23,9 +23,15 @@ function renderLyrics(lines, synced) {
     setStatus('NO LYRICS'); $('syncInfo').textContent = 'Brak tekstu'; return;
   }
   host.innerHTML = lyricRows.map((row, i) => `<div class="lyric-line" data-index="${i}" ${row.time != null ? `data-time="${row.time}"` : ''}>${escapeHTML(row.text)}</div>`).join('');
-  host.querySelectorAll('.lyric-line').forEach(el => el.addEventListener('click', () => {
+  host.querySelectorAll('.lyric-line').forEach(el => el.addEventListener('click', async () => {
     const row = lyricRows[Number(el.dataset.index)];
-    if (row && row.time != null && Number.isFinite(audio.duration)) audio.currentTime = row.time;
+    if (!row || row.time == null) return;
+    if (selectedTrack?.spotifyUri) {
+      try { await spotifyApi('/me/player/seek?position_ms=' + Math.round(row.time * 1000), {method:'PUT'}); }
+      catch (error) { spotifyMessage('Nie udało się przeskoczyć do linijki: ' + error.message); }
+    } else if (Number.isFinite(audio.duration)) {
+      audio.currentTime = row.time;
+    }
   }));
   setStatus(synced ? 'SYNCED LYRICS' : 'PLAIN LYRICS');
   $('syncInfo').textContent = synced ? 'Tekst z timestampami' : 'Tekst bez synchronizacji';
@@ -147,15 +153,22 @@ $('playBtn').addEventListener('click', async () => {
 audio.addEventListener('play', () => $('playBtn').textContent = 'Ⅱ');
 audio.addEventListener('pause', () => $('playBtn').textContent = '▶');
 audio.addEventListener('loadedmetadata', () => $('duration').textContent = timeLabel(audio.duration));
+function updateLyricsAt(seconds) {
+  if (!lyricRows.length || lyricRows[0].time == null || !Number.isFinite(seconds)) return;
+  let active = -1;
+  for (let i=0; i<lyricRows.length; i++) { if (lyricRows[i].time <= seconds) active = i; else break; }
+  document.querySelectorAll('.lyric-line').forEach((el,i) => el.classList.toggle('active', i === active));
+  const activeEl = document.querySelector('.lyric-line.active');
+  if (activeEl && !activeEl.dataset.lastScrolled) {
+    document.querySelectorAll('.lyric-line').forEach(el => delete el.dataset.lastScrolled);
+    activeEl.dataset.lastScrolled = '1';
+    activeEl.scrollIntoView({block:'center',behavior:'smooth'});
+  }
+}
 audio.addEventListener('timeupdate', () => {
   $('currentTime').textContent = timeLabel(audio.currentTime);
   if (!isSeeking && Number.isFinite(audio.duration) && audio.duration > 0) $('seek').value = Math.round(audio.currentTime / audio.duration * 1000);
-  if (!lyricRows.length || lyricRows[0].time == null) return;
-  let active = -1;
-  for (let i=0; i<lyricRows.length; i++) { if (lyricRows[i].time <= audio.currentTime) active = i; else break; }
-  document.querySelectorAll('.lyric-line').forEach((el,i) => el.classList.toggle('active', i === active));
-  const activeEl = document.querySelector('.lyric-line.active');
-  if (activeEl) activeEl.scrollIntoView({block:'center',behavior:'smooth'});
+  updateLyricsAt(audio.currentTime);
 });
 $('seek').addEventListener('input', () => { isSeeking = true; });
 $('seek').addEventListener('change', e => { if (Number.isFinite(audio.duration)) audio.currentTime = Number(e.target.value) / 1000 * audio.duration; isSeeking = false; });
@@ -222,7 +235,7 @@ async function spotifySearch(){
  try{const data=await spotifyApi('/search?'+new URLSearchParams({q,type:'track',limit:'8'}));const tracks=data.tracks?.items||[];$('spotifyResults').innerHTML='';
  if(!tracks.length){$('spotifyResults').innerHTML='<p class="hint">Nie znaleziono utworów.</p>';return;}
  tracks.forEach(track=>{const artist=track.artists.map(a=>a.name).join(', '),btn=document.createElement('button');btn.className='result-item';btn.innerHTML='<span><strong>'+escapeHTML(track.name)+'</strong><span>'+escapeHTML(artist)+' · '+escapeHTML(track.album.name)+'</span></span><em>SPOTIFY</em>';
- btn.addEventListener('click',async()=>{$('trackSearch').value=track.name+' '+artist;displayTrack({trackName:track.name,artistName:artist});searchLyrics();if(track.album.images?.[0]?.url)$('cover').style.backgroundImage='url("'+track.album.images[0].url+'")';try{if(!spotifyDeviceId)throw Error('Odtwarzacz Vibelyri nie jest gotowy. Spotify Web Playback SDK wymaga konta Premium.');await spotifyApi('/me/player/play?device_id='+encodeURIComponent(spotifyDeviceId),{method:'PUT',body:JSON.stringify({uris:[track.uri]})});}catch(e){spotifyMessage(e.message);}});$('spotifyResults').appendChild(btn);});
+ btn.addEventListener('click',async()=>{$('trackSearch').value=track.name+' '+artist;displayTrack({trackName:track.name,artistName:artist,spotifyUri:track.uri});searchLyrics();if(track.album.images?.[0]?.url)$('cover').style.backgroundImage='url("'+track.album.images[0].url+'")';try{if(!spotifyDeviceId)throw Error('Odtwarzacz Vibelyri nie jest gotowy. Spotify Web Playback SDK wymaga konta Premium.');await spotifyApi('/me/player/play?device_id='+encodeURIComponent(spotifyDeviceId),{method:'PUT',body:JSON.stringify({uris:[track.uri]})});}catch(e){spotifyMessage(e.message);}});$('spotifyResults').appendChild(btn);});
  }catch(e){$('spotifyResults').innerHTML='<p class="hint">'+escapeHTML(e.message)+'</p>';}finally{$('spotifySearchBtn').disabled=false;}
 }
 function spotifyShow(state){
