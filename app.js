@@ -177,7 +177,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 }
 
 /* Spotify OAuth 2.0 Authorization Code with PKCE. No Client Secret belongs in browser code. */
-const SPOTIFY_CLIENT_ID = 'PASTE_SPOTIFY_CLIENT_ID_HERE';
+const SPOTIFY_CLIENT_ID = '9cc647f93ef540909805f8c55c3e276d';
 const SPOTIFY_REDIRECT_URI = 'https://vibely-beryl-six.vercel.app/';
 const SPOTIFY_SCOPES = ['user-read-private','user-read-email','user-read-playback-state','user-read-currently-playing','user-modify-playback-state','streaming'].join(' ');
 const SPOTIFY_TOKEN_KEY='vibelyri_spotify_tokens', SPOTIFY_VERIFIER_KEY='vibelyri_spotify_verifier', SPOTIFY_STATE_KEY='vibelyri_spotify_state';
