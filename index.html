@@ -36,7 +36,7 @@
         <div class="left-column">
           <div class="spotify-box">
             <div class="spotify-heading"><div><span class="mini-label">YOUR STREAMING ACCOUNT</span><strong>Spotify connection</strong></div><span class="spotify-indicator" id="spotifyIndicator">DISCONNECTED</span></div>
-            <p id="spotifyMessage">Połącz konto Spotify, aby wyszukiwać muzykę i odtwarzać ją w Vibelyri.</p><p class="hint">Odtwarzanie w przeglądarce przez Spotify Web Playback SDK wymaga konta Premium.</p>
+            <p id="spotifyMessage">Zaloguj się przez Spotify, wyszukuj utwory i odtwarzaj je bezpośrednio w Vibelyri.</p><p class="hint">Odtwarzanie w Vibelyri wymaga Spotify Premium. Tekst zsynchronizowany jest z pozycją odtwarzania Spotify.</p>
             <div class="spotify-actions"><button class="spotify-connect" id="spotifyConnect">Połącz ze Spotify</button><button class="spotify-disconnect" id="spotifyDisconnect" hidden>Odłącz</button></div>
             <div class="spotify-search"><label for="spotifySearch">Szukaj w katalogu Spotify</label><div class="search-line"><span class="search-icon">⌕</span><input id="spotifySearch" type="search" placeholder="Wykonawca lub tytuł..." autocomplete="off"><button id="spotifySearchBtn">Szukaj</button></div><div id="spotifyResults" class="results"></div></div>
             <div class="spotify-now" id="spotifyNow" hidden><span class="mini-label">SPOTIFY NOW PLAYING</span><strong id="spotifyNowTitle"></strong><span id="spotifyNowArtist"></span><div class="spotify-progress"><span id="spotifyPosition">0:00</span><div><i id="spotifyProgressBar"></i></div><span id="spotifyDuration">0:00</span></div><div class="spotify-player-actions"><button id="spotifyPlayPause">Ⅱ / ▶</button><button id="spotifyPrevious">⏮</button><button id="spotifyNext">⏭</button></div></div>
@@ -53,7 +53,7 @@
           </div>
           <div class="upload-box" id="dropZone">
             <input id="audioFile" type="file" accept="audio/*" hidden>
-            <div class="upload-icon">♫</div><div><strong>Dodaj plik audio</strong><p>MP3, WAV, M4A i inne formaty obsługiwane przez przeglądarkę</p></div>
+            <div class="upload-icon">♫</div><div><strong>Opcjonalnie: dodaj własny plik audio</strong><p>Alternatywa dla Spotify: MP3, WAV, M4A i inne formaty obsługiwane przez przeglądarkę</p></div>
             <button class="secondary-btn" id="chooseFile">Wybierz plik</button>
           </div>
           <div class="player">
@@ -82,9 +82,9 @@
     <section class="how" id="how">
       <div class="eyebrow">02 / SIMPLE BY DESIGN</div><h2>Muzyka prowadzi.<br><span>Tekst nadąża.</span></h2>
       <div class="steps">
-        <article><b>01</b><h3>Znajdź utwór</h3><p>Wyszukaj tekst po tytule lub wykonawcy i wybierz właściwą wersję.</p></article>
-        <article><b>02</b><h3>Dodaj audio</h3><p>Odtwórz lokalny plik audio, do którego masz prawo dostępu.</p></article>
-        <article><b>03</b><h3>Wejdź w rytm</h3><p>Jeśli dostępny jest tekst z timestampami, Vibelyri podświetli aktualną linijkę.</p></article>
+        <article><b>01</b><h3>Połącz Spotify</h3><p>Zaloguj się bezpiecznie i wyszukaj dowolny dostępny utwór w katalogu Spotify.</p></article>
+        <article><b>02</b><h3>Odtwórz muzykę</h3><p>Uruchom utwór w Vibelyri lub wybierz urządzenie Vibelyri w Spotify Connect.</p></article>
+        <article><b>03</b><h3>Śledź tekst</h3><p>Vibelyri dopasuje tekst z timestampami do pozycji odtwarzania Spotify.</p></article>
       </div>
     </section>
   </main>
