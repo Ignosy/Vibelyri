@@ -1585,3 +1585,59 @@ footer{border-color:#ffffff12;color:#777381}
   .lyrics-panel .lyrics-content:before,.lyrics-panel .lyrics-content:after {animation:none!important}
   .lyrics-panel .lyric-word.current-word,.lyrics-panel .lyric-word.word-leaving {animation:none!important;translate:0 0}
 }
+
+
+/* DYNAMIC MUSIC-RESPONSIVE ATMOSPHERE + REFERENCE WORD PATH */
+.lyrics-panel[data-style] .lyrics-content {
+  --audio-bass:0;
+  --audio-mids:0;
+  --audio-highs:0;
+  --audio-pulse:calc(var(--audio-bass) * .32 + var(--audio-mids) * .12);
+  background:
+    radial-gradient(ellipse calc(27% + var(--audio-bass)*17%) calc(23% + var(--audio-bass)*15%) at 16% 26%,color-mix(in srgb,var(--custom-bg-accent,#9b8960) calc(22% + var(--audio-bass)*34%),transparent),transparent 76%),
+    radial-gradient(ellipse calc(24% + var(--audio-highs)*16%) calc(20% + var(--audio-highs)*14%) at 84% 72%,color-mix(in srgb,var(--lyric-glow,#b9a2d0) calc(17% + var(--audio-highs)*31%),transparent),transparent 78%),
+    radial-gradient(ellipse calc(22% + var(--audio-mids)*15%) calc(19% + var(--audio-mids)*14%) at 52% 48%,rgba(126,164,145,calc(.1 + var(--audio-mids)*.22)),transparent 78%),
+    #070709!important;
+}
+.lyrics-panel[data-style] .lyrics-content:before {
+  filter:blur(27px);
+  opacity:calc(.72 + var(--audio-bass)*.28);
+  transform:scale(calc(1 + var(--audio-pulse)));
+  animation:lyricAmbientDrift 7s ease-in-out infinite alternate;
+}
+.lyrics-panel[data-style] .lyrics-content:after {
+  filter:blur(24px);
+  opacity:calc(.62 + var(--audio-highs)*.34);
+  transform:scale(calc(1 + var(--audio-highs)*.22));
+  animation:lyricAmbientDrift 9s ease-in-out infinite alternate-reverse;
+}
+.lyrics-panel[data-style="reference"] .lyric-word.current-word[data-word-position="right"] {
+  left:66%!important;right:auto!important;transform:translate(-50%,-50%)!important;
+}
+.lyrics-panel[data-style="reference"] .lyric-word.current-word[data-word-position="left"] {
+  left:34%!important;right:auto!important;transform:translate(-50%,-50%)!important;
+}
+.lyrics-panel[data-style="reference"] .lyric-word.current-word {
+  filter:none!important;
+  animation:referenceWordGlide var(--custom-animation-duration,.72s) cubic-bezier(.2,.82,.22,1) both!important;
+}
+.lyrics-panel[data-style="reference"] .lyric-word.current-word:before,
+.lyrics-panel[data-style="reference"] .lyric-word.current-word:after {
+  transition:opacity .55s ease,transform .7s cubic-bezier(.2,.82,.22,1);
+}
+.lyrics-panel[data-style="reference"] .lyric-word.word-leaving {
+  animation:referenceWordLeave .7s cubic-bezier(.35,0,.2,1) both!important;
+  filter:none!important;
+}
+@keyframes referenceWordGlide {
+  from {opacity:0;translate:0 -32px;filter:blur(1px)}
+  55% {opacity:.85}
+  to {opacity:1;translate:0 0;filter:blur(0)}
+}
+@keyframes referenceWordLeave {
+  from {opacity:1;translate:0 0}
+  to {opacity:0;translate:0 35px}
+}
+@media(prefers-reduced-motion:reduce) {
+ .lyrics-panel[data-style] .lyrics-content:before,.lyrics-panel[data-style] .lyrics-content:after {animation:none!important}
+}
