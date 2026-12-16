@@ -203,7 +203,7 @@ function spotifyRandom(length=64){const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefg
 function spotifyB64(bytes){let s='';bytes.forEach(b=>s+=String.fromCharCode(b));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 async function spotifyHash(value){return spotifyB64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))));}
 function spotifyTokens(){try{return JSON.parse(sessionStorage.getItem(SPOTIFY_TOKEN_KEY)||'null');}catch{return null;}}
-function spotifySetConnected(yes){$('spotifyIndicator').textContent=yes?'CONNECTED':'DISCONNECTED';$('spotifyIndicator').classList.toggle('connected',yes);$('spotifyConnect').hidden=yes;$('spotifyDisconnect').hidden=!yes;}
+function spotifySetConnected(yes){$('spotifyIndicator').textContent=yes?'CONNECTED':'DISCONNECTED';$('spotifyIndicator').classList.toggle('connected',yes);$('spotifyConnect').hidden=yes;$('spotifyDisconnect').hidden=false;}
 async function spotifyAuthorize(){
  if(SPOTIFY_CLIENT_ID.startsWith('PASTE_')){spotifyMessage('Konfiguracja wymaga Client ID z Spotify Developer Dashboard. Zobacz instrukcję w README.');return;}
  const verifier=spotifyRandom(96),state=spotifyRandom(32);sessionStorage.setItem(SPOTIFY_VERIFIER_KEY,verifier);sessionStorage.setItem(SPOTIFY_STATE_KEY,state);
