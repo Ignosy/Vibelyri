@@ -1943,3 +1943,26 @@ footer{border-color:#ffffff12;color:#777381}
 .lyrics-panel[data-style] .lyric-word.current-word{
  text-shadow:0 0 calc(var(--custom-glow,22px)*.7) var(--user-glow-color,#ffffff),0 4px 26px rgba(0,0,0,.55)!important;
 }
+
+
+/* Palette selection takes priority over individual style colour accents. */
+.lyrics-panel[data-style][data-palette] .lyrics-content{
+ background:
+  radial-gradient(ellipse 42% 42% at 18% 22%,color-mix(in srgb,var(--custom-bg-lavender) 22%,transparent),transparent 74%),
+  radial-gradient(ellipse 44% 38% at 82% 78%,color-mix(in srgb,var(--custom-bg-accent) 23%,transparent),transparent 76%),
+  radial-gradient(ellipse 34% 30% at 55% 48%,color-mix(in srgb,var(--custom-bg-secondary) 16%,transparent),transparent 78%),
+  var(--custom-bg-base)!important;
+}
+.lyrics-panel[data-style][data-palette] .lyrics-content .lyric-word.current-word{
+ color:var(--user-text-color)!important;
+ text-shadow:0 0 calc(var(--custom-glow,22px)*.7) var(--user-glow-color),0 4px 26px rgba(0,0,0,.55)!important;
+ -webkit-text-stroke-color:color-mix(in srgb,var(--user-text-color) 45%,transparent)!important;
+}
+.lyrics-panel[data-style="reference"][data-palette] .lyric-word.current-word[data-marker="true"]{
+ background:color-mix(in srgb,var(--user-accent-color) 78%,transparent)!important;
+ color:var(--custom-bg-base)!important;
+}
+.lyrics-panel[data-style="reference"][data-palette] .lyric-word.current-word:before,
+.lyrics-panel[data-style="reference"][data-palette] .lyric-word.current-word:after{
+ color:color-mix(in srgb,var(--user-text-color) 72%,white)!important;
+}
