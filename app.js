@@ -62,6 +62,65 @@ async function searchLrclib(query) {
   return response.json();
 }
 
+let automaticLyricsRequest = 0;
+function normalizeMatch(value) {
+  return String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+async function autoSelectLyricsForSpotify(track) {
+  const requestId = ++automaticLyricsRequest;
+  const title = track.name || track.trackName || '';
+  const artists = (track.artists || []).map(a => a.name).join(', ') || track.artistName || '';
+  const titleKey = normalizeMatch(title);
+  const artistKey = normalizeMatch(artists);
+  if (!titleKey || !artistKey) return;
+
+  $('results').innerHTML = '<p class="hint">Automatycznie dopasowuję tekst do utworu…</p>';
+  renderLyrics([], false);
+  $('lyrics').innerHTML = '<div class="empty-lyrics"><div class="wave">〰</div><strong>Szukam tekstu…</strong><p>Vibelyri dobiera wersję pasującą do aktualnego utworu.</p></div>';
+  try {
+    const matches = await searchLrclib(title + ' ' + artists);
+    if (requestId !== automaticLyricsRequest || selectedTrack?.spotifyUri !== (track.uri || 'spotify:track:' + track.id)) return;
+
+    const ranked = matches.map(item => {
+      const itemTitle = normalizeMatch(item.trackName);
+      const itemArtist = normalizeMatch(item.artistName);
+      const titleExact = itemTitle === titleKey;
+      const titleContains = itemTitle.includes(titleKey) || titleKey.includes(itemTitle);
+      const artistExact = itemArtist === artistKey;
+      const artistContains = itemArtist.includes(artistKey) || artistKey.includes(itemArtist);
+      const firstArtist = normalizeMatch((track.artists || [])[0]?.name || '');
+      const artistFirstMatch = firstArtist && (itemArtist.includes(firstArtist) || firstArtist.includes(itemArtist));
+      const durationDiff = Number.isFinite(Number(item.duration)) && Number.isFinite(Number(track.duration_ms))
+        ? Math.abs(Number(item.duration) - Number(track.duration_ms) / 1000) : Infinity;
+      let score = titleExact ? 100 : titleContains ? 35 : 0;
+      score += artistExact ? 60 : artistContains || artistFirstMatch ? 30 : 0;
+      if (durationDiff <= 3) score += 20;
+      else if (durationDiff <= 8) score += 10;
+      if (item.syncedLyrics) score += 8;
+      return { item, score, titleExact, artistExact, durationDiff };
+    }).filter(x => x.titleExact && (x.artistExact || x.score >= 130))
+      .sort((a,b) => b.score - a.score);
+
+    if (requestId !== automaticLyricsRequest) return;
+    const best = ranked[0]?.item;
+    if (!best) {
+      $('results').innerHTML = '<p class="hint">Nie znaleziono pewnie dopasowanego tekstu dla tego utworu. Vibelyri nie wyświetli tekstu do innej piosenki.</p>';
+      $('syncInfo').textContent = 'Brak dopasowanego tekstu';
+      return;
+    }
+    const synced = best.syncedLyrics ? parseLRC(best.syncedLyrics) : [];
+    const plain = (best.plainLyrics || '').split(/\\r?\\n/).filter(Boolean).map(text => ({time:null,text}));
+    const lines = synced.length ? synced : plain;
+    displayTrack({...best, spotifyUri:track.uri || 'spotify:track:' + track.id});
+    renderLyrics(lines, Boolean(synced.length));
+    $('results').innerHTML = '<p class="hint">Automatycznie wybrano tekst: ' + escapeHTML(best.trackName) + ' · ' + escapeHTML(best.artistName) + (synced.length ? ' · synchronizowany' : ' · bez timestampów') + '</p>';
+  } catch (error) {
+    if (requestId !== automaticLyricsRequest) return;
+    $('results').innerHTML = '<p class="hint">Nie udało się automatycznie pobrać tekstu: ' + escapeHTML(error.message) + '</p>';
+    $('syncInfo').textContent = 'Nie udało się pobrać tekstu';
+  }
+}
+
 // Kolejne zapytania pomagają znaleźć wersje, gdy pełna fraza nie daje wyników.
 // Nowe źródła można dopinać jako osobne adaptery po uzyskaniu oficjalnego dostępu i praw.
 async function searchLyrics() {
@@ -253,8 +312,9 @@ function spotifyShow(state){
  if(track.id&&track.id!==lastSpotifyTrackId){
   lastSpotifyTrackId=track.id;
   $('trackSearch').value=track.name+' '+artist;
-  displayTrack({trackName:track.name,artistName:artist,spotifyUri:track.uri||(track.id?'spotify:track:'+track.id:undefined)});
-  searchLyrics();
+  const spotifyTrack = {id:track.id,uri:track.uri || (track.id ? 'spotify:track:'+track.id : ''),name:track.name,artists:track.artists || artist.split(', ').map(name=>({name})),duration_ms:track.duration_ms};
+  displayTrack({trackName:track.name,artistName:artist,spotifyUri:spotifyTrack.uri});
+  autoSelectLyricsForSpotify(spotifyTrack);
  }
  updateLyricsAt(spotifyPositionMs/1000);
  spotifyMessage(state.is_playing?'Spotify odtwarza muzykę. Tekst synchronizuje się z pozycją utworu.':'Spotify połączone. Odtwarzanie wstrzymane.');
