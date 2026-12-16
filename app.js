@@ -16,18 +16,35 @@ function escapeHTML(value) {
   return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 function estimateWordTimings(lines, durationSeconds) {
-  return lines.map((row, index) => {
-    const words = String(row.text || '').match(/\\S+/g) || [];
+  const rows = (lines || []).map(row => ({...row}));
+  const duration = Number(durationSeconds);
+  const timedIndexes = rows.map((row, i) => row.time != null && Number.isFinite(Number(row.time)) ? i : -1).filter(i => i >= 0);
+  if (!timedIndexes.length && Number.isFinite(duration) && duration > 0) {
+    const weights = rows.map(row => Math.max(1, (String(row.text || '').match(/\S+/g) || []).length));
+    const total = weights.reduce((sum, n) => sum + n, 0) || 1;
+    let consumed = 0;
+    rows.forEach((row, i) => {
+      row.time = duration * consumed / total;
+      row._estimatedEnd = duration * (consumed + weights[i]) / total;
+      consumed += weights[i];
+    });
+  }
+  return rows.map((row, index) => {
+    const words = String(row.text || '').match(/\S+/g) || [];
     if (!words.length || row.time == null) return {...row, words: []};
-    const nextTimed = lines.slice(index + 1).find(item => item.time != null);
     const start = Number(row.time);
-    const end = nextTimed ? Number(nextTimed.time) : (Number(durationSeconds) > start ? Number(durationSeconds) : start + Math.max(2, words.length * 0.32));
-    const span = Math.max(0.35, end - start);
+    const nextTimed = rows.slice(index + 1).find(item => item.time != null);
+    const end = Number.isFinite(Number(row._estimatedEnd))
+      ? Number(row._estimatedEnd)
+      : nextTimed ? Number(nextTimed.time)
+      : Number.isFinite(duration) && duration > start ? duration
+      : start + Math.max(2, words.length * 0.32);
+    const span = Math.max(0.25, end - start);
     if (Array.isArray(row.words) && row.words.length && row.words.every(w => Number.isFinite(Number(w.time)))) {
       return {...row, words: row.words.map(w => ({text: w.text, time: Number(w.time)})), wordTimingExact: true};
     }
-    const weights = words.map(word => Math.max(1, word.replace(/[^\\p{L}\\p{N}]/gu, '').length) + (/[.!?,;:]$/.test(word) ? 1.4 : 0));
-    const total = weights.reduce((sum, n) => sum + n, 0);
+    const weights = words.map(word => Math.max(1, word.replace(/[^\p{L}\p{N}]/gu, '').length) + (/[.!?,;:]$/.test(word) ? 1.4 : 0));
+    const total = weights.reduce((sum, n) => sum + n, 0) || 1;
     let elapsed = 0;
     const timedWords = words.map((word, i) => {
       const result = {text: word, time: start + span * elapsed / total};
@@ -39,9 +56,11 @@ function estimateWordTimings(lines, durationSeconds) {
 }
 function renderLyrics(lines, synced) {
   lyricRows = (lines || []).map(row => ({...row}));
+  const durationForWords = Number(selectedTrack?.duration) || Number(spotifyDurationMs) / 1000 || (Number.isFinite(audio.duration) ? audio.duration : 0);
   const hasLineTimes = lyricRows.some(row => row.time != null);
   const hasExactWords = lyricRows.some(row => row.words?.length && row.wordTimingExact);
-  if (hasLineTimes) lyricRows = estimateWordTimings(lyricRows, Number(selectedTrack?.duration) || Number(spotifyDurationMs) / 1000);
+  lyricRows = estimateWordTimings(lyricRows, durationForWords);
+  const hasWordTimes = lyricRows.some(row => row.words?.length);
   const host = $('lyrics');
   if (!lyricRows.length) {
     host.innerHTML = '<div class="empty-lyrics"><div class="wave">〰</div><strong>Nie znaleziono tekstu.</strong><p>Spróbuj innej wersji utworu lub dodaj plik LRC w kolejnej aktualizacji.</p></div>';
@@ -65,8 +84,8 @@ function renderLyrics(lines, synced) {
       audio.currentTime = seekTime;
     }
   }));
-  setStatus(hasLineTimes ? 'WORD SYNC' : 'PLAIN LYRICS');
-  $('syncInfo').textContent = hasExactWords ? 'Dokładna synchronizacja słów' : hasLineTimes ? 'Synchronizacja słów szacowana na podstawie timestampów linijek' : 'Tekst bez synchronizacji';
+  setStatus(hasWordTimes ? 'WORD SYNC' : 'PLAIN LYRICS');
+  $('syncInfo').textContent = hasExactWords ? 'Dokładna synchronizacja słów' : hasWordTimes ? (hasLineTimes ? 'Słowa szacowane na podstawie timestampów linijek' : 'Słowa rozłożone w czasie utworu, synchronizacja przybliżona') : 'Brak danych do synchronizacji';
 }
 function parseLRC(lrc) {
   const out = [];
