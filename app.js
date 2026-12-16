@@ -38,6 +38,7 @@ function startAudioReactivity() {
       stage.style.setProperty('--audio-bass',bass.toFixed(3));
       stage.style.setProperty('--audio-mids',mids.toFixed(3));
       stage.style.setProperty('--audio-highs',highs.toFixed(3));
+      stage.style.setProperty('--audio-pulse',Math.min(1,bass*.72+mids*.18+highs*.1).toFixed(3));
     }
     audioAnalysisFrame=requestAnimationFrame(tick);
   };
@@ -56,14 +57,14 @@ let activeLyricPalette = 'white';
 let lyricOrientation = 'bottom';
 let lyricRainEnabled = false;
 const lyricStyleNames = {
- bloom:'01 · BLOOM',spotlight:'02 · SPOTLIGHT',drift:'03 · DRIFT',echo:'04 · ECHO',rainfall:'05 · RAINFALL',
+ bloom:'01 · BLOOM',spotlight:'02 · SPOTLIGHT',drift:'03 · DRIFT',echo:'04 · ECHO',
  slide:'06 · EMBER',stack:'07 · DOUBLE',splitmotion:'08 · FLARE',zoom:'09 · IMPACT',blur:'10 · GHOST',
  mirror:'11 · REFLECT',oversize:'12 · HEADLINE',rise:'13 · SPARK',cinematic:'14 · CINEMATIC',reference:'15 · SOFT FOCUS'
 };
 const lyricStyleDefaults = {
  bloom:{size:110,speed:.55,glow:22,color:'#ffffff'},spotlight:{size:110,speed:.55,glow:18,color:'#ffffff'},
  drift:{size:104,speed:.8,glow:14,color:'#ffffff'},echo:{size:104,speed:.65,glow:20,color:'#ffffff'},
- rainfall:{size:104,speed:.8,glow:18,color:'#ffffff'},slide:{size:116,speed:.55,glow:20,color:'#ff8245'},
+ slide:{size:116,speed:.55,glow:20,color:'#ff8245'},
  stack:{size:112,speed:.55,glow:18,color:'#ff9455'},splitmotion:{size:112,speed:.5,glow:18,color:'#ff8245'},
  zoom:{size:124,speed:.42,glow:28,color:'#ff9b55'},blur:{size:112,speed:.7,glow:18,color:'#ff744d'},
  mirror:{size:112,speed:.65,glow:18,color:'#ff8a55'},oversize:{size:132,speed:.5,glow:16,color:'#ff7845'},
@@ -81,6 +82,10 @@ function applyLyricStyleEditor() {
   panel.style.setProperty('--custom-animation-duration',edit.speed+'s');
   panel.style.setProperty('--custom-glow',edit.glow+'px');
   panel.style.setProperty('--custom-word-color',edit.color);
+  panel.style.setProperty('--user-text-color',edit.color);
+  panel.style.setProperty('--user-glow-color',edit.color);
+  panel.style.setProperty('--user-shadow-color',edit.color);
+  panel.style.setProperty('--user-accent-color',edit.color);
  }
  if($('styleEditorName')) $('styleEditorName').textContent=lyricStyleNames[activeLyricStyle] || activeLyricStyle;
  const controls=[['styleSize','size','styleSizeValue',v=>v+' px'],['styleSpeed','speed','styleSpeedValue',v=>Number(v).toFixed(2).replace('.',',')+' s'],['styleGlow','glow','styleGlowValue',v=>String(v)]];
@@ -98,7 +103,7 @@ function saveLyricStyleEdit(key,value) {
 }
 
 function applyLyricStyle(style) {
-  const allowed = ['bloom','spotlight','drift','echo','rainfall','slide','stack','splitmotion','zoom','blur','mirror','oversize','rise','cinematic','reference'];
+  const allowed = ['bloom','spotlight','drift','echo','slide','stack','splitmotion','zoom','blur','mirror','oversize','rise','cinematic','reference'];
   if (!allowed.includes(style)) return;
   activeLyricStyle = style;
   const panel = document.querySelector('.lyrics-panel');
@@ -116,7 +121,12 @@ function applyLyricPalette(palette) {
   if (!allowed.includes(palette)) return;
   activeLyricPalette = palette;
   const panel = document.querySelector('.lyrics-panel');
-  if (panel) panel.dataset.palette = palette;
+  if (panel) {
+    panel.dataset.palette = palette;
+    const colors = {white:'#ffffff',orchid:'#dfc7ff',jade:'#b5ffe9',orange:'#ffd0a8',yellow:'#fff5a8',green:'#d8ffd2',magenta:'#ffb6e8',gold:'#ffe2a1'};
+    const color = colors[palette];
+    ['--user-text-color','--user-glow-color','--user-shadow-color','--user-accent-color','--custom-word-color'].forEach(name => panel.style.setProperty(name,color));
+  }
   document.querySelectorAll('[data-lyric-palette]').forEach(button => {
     const selected = button.dataset.lyricPalette === palette;
     button.classList.toggle('selected', selected);
@@ -463,7 +473,6 @@ function updateLyricsAt(seconds) {
       el.dataset.wordPosition = ['drift','slide'].includes(activeLyricStyle) ? (alternating ? 'left' : 'right')
         : ['stack'].includes(activeLyricStyle) ? (alternating ? 'top' : 'bottom')
         : activeLyricStyle === 'echo' ? (alternating ? 'upper' : 'lower')
-        : activeLyricStyle === 'rainfall' ? (alternating ? 'center-high' : 'center-low')
         : activeLyricStyle === 'mirror' ? (alternating ? 'normal' : 'flipped')
         : activeLyricStyle === 'splitmotion' ? (alternating ? 'split-left' : 'split-right')
         : activeLyricStyle === 'reference' ? (['right','left','right','right','right','left','left','left','right','right','right','left','left'][flatIndex % 13])
