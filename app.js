@@ -14,11 +14,12 @@ function timeLabel(seconds) {
 function setStatus(text) { $('syncTag').textContent = text; }
 let activeLyricStyle = 'pop';
 function applyLyricStyle(style) {
-  const allowed = ['pop','editorial','portal','split','mosaic'];
+  const allowed = ['side','center','vertical','diagonal','flash'];
   if (!allowed.includes(style)) return;
   activeLyricStyle = style;
   const panel = document.querySelector('.lyrics-panel');
   if (panel) panel.dataset.style = style;
+  if (lyricRows.length) updateLyricsAt(selectedTrack?.spotifyUri ? (spotifyPositionMs + (spotifyIsPlaying ? Date.now() - spotifyPositionAt : 0)) / 1000 : audio.currentTime);
   document.querySelectorAll('[data-lyric-style]').forEach(button => {
     const selected = button.dataset.lyricStyle === style;
     button.classList.toggle('selected', selected);
@@ -281,7 +282,33 @@ function updateLyricsAt(seconds) {
   let active = -1;
   for (let i=0; i<lyricRows.length; i++) { if (lyricRows[i].time != null && lyricRows[i].time <= seconds) active = i; else if (lyricRows[i].time != null) break; }
   document.querySelectorAll('.lyric-line').forEach((el,i) => el.classList.toggle('active', i === active));
-  document.querySelectorAll('.lyric-word').forEach(el => el.classList.toggle('active-word', Number(el.closest('.lyric-line')?.dataset.index) === active && Number(el.dataset.wordTime) <= seconds));
+  const activeLine = lyricRows[active];
+  let activeWordIndex = -1;
+  if (activeLine?.words?.length) {
+    for (let i = 0; i < activeLine.words.length; i++) {
+      if (Number(activeLine.words[i].time) <= seconds) activeWordIndex = i;
+      else break;
+    }
+  }
+  document.querySelectorAll('.lyric-word').forEach(el => {
+    const rowIndex = Number(el.closest('.lyric-line')?.dataset.index);
+    const wordIndex = Number(el.dataset.wordIndex);
+    const current = rowIndex === active && wordIndex === activeWordIndex;
+    el.classList.toggle('active-word', current);
+    el.classList.toggle('current-word', current);
+    if (current) {
+      const word = activeLine.words[wordIndex]?.text || '';
+      const area = el.closest('.lyrics-content');
+      const available = Math.max(180, (area?.clientWidth || 320) - 48);
+      const estimated = Math.min(68, Math.max(22, available / Math.max(4, word.length * 0.62)));
+      el.style.setProperty('--word-size', estimated + 'px');
+      el.dataset.wordPosition = activeLyricStyle === 'side' ? (wordIndex % 2 ? 'right' : 'left')
+        : activeLyricStyle === 'vertical' ? (wordIndex % 2 ? 'bottom' : 'top')
+        : activeLyricStyle === 'diagonal' ? (wordIndex % 2 ? 'lower-right' : 'upper-left')
+        : activeLyricStyle === 'flash' ? (wordIndex % 2 ? 'center-alt' : 'center')
+        : 'center';
+    }
+  });
   const activeEl = document.querySelector('.lyric-line.active');
   if (activeEl && !activeEl.dataset.lastScrolled) {
     document.querySelectorAll('.lyric-line').forEach(el => delete el.dataset.lastScrolled);
@@ -455,5 +482,5 @@ let spotifyLastPlaying=false;const spotifyShowOriginal=spotifyShow;spotifyShow=f
 document.querySelectorAll('[data-lyric-style]').forEach(button => {
   button.addEventListener('click', () => applyLyricStyle(button.dataset.lyricStyle));
 });
-applyLyricStyle('pop');
+applyLyricStyle('side');
 spotifyInit();
