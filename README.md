@@ -31,10 +31,9 @@ LRCLIB i dostępność tekstu nie gwarantują praw do dowolnego komercyjnego wyk
 
 ### Konfiguracja
 1. Utwórz aplikację w Spotify Developer Dashboard.
-2. Skopiuj jej Client ID.
-3. W app.js zastąp PASTE_SPOTIFY_CLIENT_ID_HERE swoim Client ID.
-4. Dodaj dokładny Redirect URI: https://vibely-beryl-six.vercel.app/
-5. Zapisz zmiany i poczekaj na wdrożenie Vercel.
-6. Jeśli aplikacja jest w trybie Development, dodaj konto testowe w User Management, jeśli Spotify tego wymaga.
+2. Client ID jest już skonfigurowany w app.js.
+3. Dodaj dokładny Redirect URI: https://vibely-beryl-six.vercel.app/
+4. Zapisz ustawienia. Jeśli aplikacja jest w trybie Development, dodaj konto Spotify używane do testów w User Management, jeśli Spotify tego wymaga.
+5. Poczekaj na automatyczne wdrożenie Vercel po commicie.
 
 Nie umieszczaj Client Secret w plikach frontendowych ani w publicznym repozytorium. Odczyt i sterowanie odtwarzaniem wymagają odpowiednich zgód użytkownika i aktywnej sesji Spotify. Odtwarzanie w Vibelyri jest realizowane przez Spotify Web Playback SDK i wymaga Spotify Premium. Po połączeniu aplikacja rejestruje urządzenie Vibelyri w Spotify Connect; wybrany utwór można uruchomić bezpośrednio w przeglądarce.
