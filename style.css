@@ -21,5 +21,8 @@ input[type=range]{accent-color:#a88bff;cursor:pointer}button:focus-visible,a:foc
 .spotify-search .results{max-height:180px}.spotify-search .result-item em{color:#1ed760}
 @media(max-width:760px){.spotify-box{padding:13px}}
 
+
 /* Word-by-word karaoke highlighting */
-.lyric-word{display:inline;white-space:pre-wrap;color:inherit;transition:color .12s ease,text-shadow .12s ease}.lyric-word.active-word{color:#f7f5ff;text-shadow:0 0 15px #a88bff99}
+.lyric-line.active .lyric-word{color:#77768b;text-shadow:none}
+.lyric-word{display:inline;white-space:pre-wrap;color:#77768b;transition:color .12s ease,text-shadow .12s ease}
+.lyric-word.active-word{color:#f7f5ff;text-shadow:0 0 15px #a88bff99}
