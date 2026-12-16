@@ -1102,3 +1102,12 @@ footer{border-color:#ffffff12;color:#777381}
 .lyrics-panel[data-style="slide"] .lyric-line.active,.lyrics-panel[data-style="stack"] .lyric-line.active,.lyrics-panel[data-style="splitmotion"] .lyric-line.active,.lyrics-panel[data-style="zoom"] .lyric-line.active,.lyrics-panel[data-style="blur"] .lyric-line.active,.lyrics-panel[data-style="mirror"] .lyric-line.active,.lyrics-panel[data-style="oversize"] .lyric-line.active,.lyrics-panel[data-style="rise"] .lyric-line.active{color:#fff;text-shadow:none}
 .lyrics-panel[data-style="slide"] .lyric-word:not(.active-word),.lyrics-panel[data-style="stack"] .lyric-word:not(.active-word),.lyrics-panel[data-style="splitmotion"] .lyric-word:not(.active-word),.lyrics-panel[data-style="zoom"] .lyric-word:not(.active-word),.lyrics-panel[data-style="blur"] .lyric-word:not(.active-word),.lyrics-panel[data-style="mirror"] .lyric-word:not(.active-word),.lyrics-panel[data-style="oversize"] .lyric-word:not(.active-word),.lyrics-panel[data-style="rise"] .lyric-word:not(.active-word){opacity:.12}
 @media(prefers-reduced-motion:reduce){.lyrics-panel[data-style="slide"] .lyric-word.active-word,.lyrics-panel[data-style="stack"] .lyric-word.active-word,.lyrics-panel[data-style="splitmotion"] .lyric-word.active-word,.lyrics-panel[data-style="zoom"] .lyric-word.active-word,.lyrics-panel[data-style="blur"] .lyric-word.active-word,.lyrics-panel[data-style="mirror"] .lyric-word.active-word,.lyrics-panel[data-style="oversize"] .lyric-word.active-word,.lyrics-panel[data-style="rise"] .lyric-word.active-word{animation:none!important}}
+
+
+/* Single-word presentation: never expose the complete lyric sheet in the visualizer. */
+.lyrics-panel .lyrics-content .lyric-line{display:none!important;visibility:hidden!important}
+.lyrics-panel .lyrics-content .lyric-line.active{display:flex!important;visibility:visible!important;align-items:center;justify-content:center;width:100%;min-height:100%;text-align:center}
+.lyrics-panel .lyrics-content .lyric-word{opacity:0!important;visibility:hidden!important}
+.lyrics-panel .lyrics-content .lyric-word.active-word{opacity:1!important;visibility:visible!important;display:inline-block!important}
+.lyrics-panel .lyrics-content .lyric-line.active:not(:has(.lyric-word)){display:flex!important}
+.lyrics-panel .lyrics-content .lyric-line.active:not(:has(.lyric-word)){font-size:clamp(34px,8vw,112px);font-weight:800;text-align:center}
