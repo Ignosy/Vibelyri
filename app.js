@@ -249,7 +249,7 @@ function updateLyricsAt(seconds) {
   let active = -1;
   for (let i=0; i<lyricRows.length; i++) { if (lyricRows[i].time != null && lyricRows[i].time <= seconds) active = i; else if (lyricRows[i].time != null) break; }
   document.querySelectorAll('.lyric-line').forEach((el,i) => el.classList.toggle('active', i === active));
-  document.querySelectorAll('.lyric-word').forEach(el => el.classList.toggle('active-word', Number(el.dataset.wordTime) <= seconds));
+  document.querySelectorAll('.lyric-word').forEach(el => el.classList.toggle('active-word', Number(el.closest('.lyric-line')?.dataset.index) === active && Number(el.dataset.wordTime) <= seconds));
   const activeEl = document.querySelector('.lyric-line.active');
   if (activeEl && !activeEl.dataset.lastScrolled) {
     document.querySelectorAll('.lyric-line').forEach(el => delete el.dataset.lastScrolled);
