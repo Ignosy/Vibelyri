@@ -109,7 +109,7 @@ async function searchLyrics() {
       const hasSynced = Boolean(track.syncedLyrics);
       btn.innerHTML = `<span><strong>${escapeHTML(track.trackName)}</strong><span>${escapeHTML(track.artistName)} · ${escapeHTML(track.albumName || 'Album nieznany')}</span></span><em>${hasSynced ? 'SYNCED' : 'PLAIN'} · LRCLIB</em>`;
       btn.addEventListener('click', () => {
-        displayTrack(track);
+        displayTrack({...track, spotifyUri:selectedTrack?.spotifyUri});
         const lines = track.syncedLyrics ? parseLRC(track.syncedLyrics) : (track.plainLyrics || '').split(/\r?\n/).filter(Boolean).map(text => ({time:null,text}));
         renderLyrics(lines, Boolean(track.syncedLyrics && lines.length));
         $('results').innerHTML = `<p class="hint">Wybrano: ${escapeHTML(track.trackName)} · ${escapeHTML(track.artistName)} · tekst z LRCLIB</p>`;
@@ -195,6 +195,7 @@ const SPOTIFY_REDIRECT_URI = 'https://vibely-beryl-six.vercel.app/';
 const SPOTIFY_SCOPES = ['user-read-private','user-read-email','user-read-playback-state','user-read-currently-playing','user-modify-playback-state','streaming'].join(' ');
 const SPOTIFY_TOKEN_KEY='vibelyri_spotify_tokens', SPOTIFY_VERIFIER_KEY='vibelyri_spotify_verifier', SPOTIFY_STATE_KEY='vibelyri_spotify_state';
 let spotifyPlayer=null, spotifyPoller=null, lastSpotifyTrackId=null, spotifyDeviceId=null;
+let spotifyPositionMs=0, spotifyPositionAt=0, spotifyIsPlaying=false, spotifySyncTimer=null;
 
 function spotifyMessage(message){$('spotifyMessage').textContent=message;}
 function spotifyTime(ms){return timeLabel((Number(ms)||0)/1000);}
@@ -280,7 +281,7 @@ async function spotifyStartPlayer(){
  spotifyPlayer.addListener('account_error',e=>spotifyMessage('Spotify Web Playback SDK wymaga Premium: '+e.message));
  await spotifyPlayer.connect();
 }
-async function spotifyDisconnect(){if(spotifyPoller)clearInterval(spotifyPoller);if(spotifyPlayer){await spotifyPlayer.disconnect();spotifyPlayer=null;}spotifyDeviceId=null;sessionStorage.removeItem(SPOTIFY_TOKEN_KEY);lastSpotifyTrackId=null;spotifySetConnected(false);$('spotifyNow').hidden=true;$('spotifyResults').innerHTML='';spotifyMessage('Konto Spotify odłączone w tej sesji.');}
+async function spotifyDisconnect(){if(spotifyPoller)clearInterval(spotifyPoller);if(spotifySyncTimer)clearInterval(spotifySyncTimer);spotifyPositionAt=0;if(spotifyPlayer){await spotifyPlayer.disconnect();spotifyPlayer=null;}spotifyDeviceId=null;sessionStorage.removeItem(SPOTIFY_TOKEN_KEY);lastSpotifyTrackId=null;spotifySetConnected(false);$('spotifyNow').hidden=true;$('spotifyResults').innerHTML='';spotifyMessage('Konto Spotify odłączone w tej sesji.');}
 async function spotifyCallback(){
  const p=new URLSearchParams(location.search),code=p.get('code');if(p.get('error')){spotifyMessage('Logowanie anulowane: '+p.get('error'));history.replaceState({},document.title,location.pathname);return;}
  if(!code)return;if(p.get('state')!==sessionStorage.getItem(SPOTIFY_STATE_KEY)){spotifyMessage('Nieprawidłowy parametr state. Zaloguj się ponownie.');history.replaceState({},document.title,location.pathname);return;}
@@ -291,7 +292,7 @@ async function spotifyInit(){
  $('spotifyPlayPause').addEventListener('click',async()=>{try{if(spotifyPlayer)await spotifyPlayer.togglePlay();else await spotifyApi('/me/player/'+(spotifyLastPlaying?'pause':'play'),{method:'PUT'});}catch(e){spotifyMessage(e.message);}});
  $('spotifyPrevious').addEventListener('click',async()=>{try{await spotifyApi('/me/player/previous',{method:'POST'});}catch(e){spotifyMessage(e.message);}});
  $('spotifyNext').addEventListener('click',async()=>{try{await spotifyApi('/me/player/next',{method:'POST'});}catch(e){spotifyMessage(e.message);}});
- await spotifyCallback();if(spotifyTokens()){try{await spotifyAccess();spotifySetConnected(true);await spotifyStartPlayer();await spotifyPoll();spotifyPoller=setInterval(spotifyPoll,5000);}catch(e){spotifyMessage(e.message);spotifySetConnected(false);}}
+ await spotifyCallback();if(spotifyTokens()){try{await spotifyAccess();spotifySetConnected(true);await spotifyStartPlayer();await spotifyPoll();spotifyPoller=setInterval(spotifyPoll,5000);spotifySyncTimer=setInterval(()=>{if(spotifyPositionAt)updateLyricsAt((spotifyPositionMs+(spotifyIsPlaying?Date.now()-spotifyPositionAt:0))/1000);},250);}catch(e){spotifyMessage(e.message);spotifySetConnected(false);}}
 }
 let spotifyLastPlaying=false;const spotifyShowOriginal=spotifyShow;spotifyShow=function(state){spotifyLastPlaying=Boolean(state?.is_playing);spotifyShowOriginal(state);};
 spotifyInit();
