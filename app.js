@@ -13,7 +13,7 @@ function timeLabel(seconds) {
 }
 function setStatus(text) { $('syncTag').textContent = text; }
 let activeLyricStyle = 'bloom';
-let activeLyricPalette = 'orchid';
+let activeLyricPalette = 'white';
 let lyricOrientation = 'bottom';
 let lyricRainEnabled = false;
 function applyLyricStyle(style) {
@@ -30,7 +30,7 @@ function applyLyricStyle(style) {
   updateLyricsAt(selectedTrack?.spotifyUri ? (spotifyPositionMs + (spotifyIsPlaying ? Date.now() - spotifyPositionAt : 0)) / 1000 : audio.currentTime);
 }
 function applyLyricPalette(palette) {
-  const allowed = ['orchid','jade','orange','yellow','green','magenta','gold'];
+  const allowed = ['white','orchid','jade','orange','yellow','green','magenta','gold'];
   if (!allowed.includes(palette)) return;
   activeLyricPalette = palette;
   const panel = document.querySelector('.lyrics-panel');
@@ -338,8 +338,9 @@ function updateLyricsAt(seconds) {
       const word = activeLine.words[wordIndex]?.text || '';
       const area = el.closest('.lyrics-content');
       const available = Math.max(180, (area?.clientWidth || 320) - 48);
-      const estimated = Math.min(68, Math.max(22, available / Math.max(4, word.length * 0.62)));
+      const estimated = Math.min(activeLyricStyle === 'rainfall' ? 88 : 82, Math.max(28, available / Math.max(3.4, word.length * (activeLyricStyle === 'rainfall' ? 0.53 : 0.58))));
       el.style.setProperty('--word-size', estimated + 'px');
+      el.dataset.echo = word;
       el.dataset.wordPosition = activeLyricStyle === 'drift' ? (wordIndex % 2 ? 'right' : 'left')
         : activeLyricStyle === 'echo' ? (wordIndex % 2 ? 'lower' : 'upper')
         : activeLyricStyle === 'rainfall' ? (wordIndex % 2 ? 'center-low' : 'center-high')
@@ -522,7 +523,31 @@ document.querySelectorAll('[data-lyric-orientation]').forEach(button => {
 });
 $('lyricRainToggle')?.addEventListener('click', () => applyLyricRain(!lyricRainEnabled));
 applyLyricStyle('bloom');
-applyLyricPalette('orchid');
+applyLyricPalette('white');
 applyLyricOrientation('bottom');
 applyLyricRain(false);
 spotifyInit();
+
+
+const lyricsFullscreenButton = $('lyricsFullscreen');
+async function toggleLyricsFullscreen() {
+  const panel = document.querySelector('.lyrics-panel');
+  if (!panel) return;
+  try {
+    if (document.fullscreenElement === panel) await document.exitFullscreen();
+    else if (!document.fullscreenElement && panel.requestFullscreen) await panel.requestFullscreen();
+    else if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen();
+  } catch (error) {
+    spotifyMessage('Pełny ekran nie jest dostępny w tej przeglądarce: ' + error.message);
+  }
+}
+lyricsFullscreenButton?.addEventListener('click', toggleLyricsFullscreen);
+document.addEventListener('fullscreenchange', () => {
+  const active = document.fullscreenElement === document.querySelector('.lyrics-panel');
+  if (lyricsFullscreenButton) {
+    lyricsFullscreenButton.setAttribute('aria-pressed', String(active));
+    lyricsFullscreenButton.setAttribute('aria-label', active ? 'Wyłącz pełny ekran' : 'Włącz pełny ekran');
+    const label = lyricsFullscreenButton.querySelector('span');
+    if (label) label.textContent = active ? 'EXIT FULL SCREEN' : 'FULL SCREEN';
+  }
+});
