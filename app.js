@@ -438,9 +438,19 @@ function updateLyricsAt(seconds) {
       const word = activeLine.words[wordIndex]?.text || '';
       const allWords = lyricRows.flatMap((row, ri) => (row.words || []).map((item, wi) => ({text:item.text, row:ri, index:wi})));
       const flatIndex = allWords.findIndex(item => item.row === rowIndex && item.index === wordIndex);
+      const referencePath = ['right','left','right','right','right','left','left','left','right','right','right','left','left'];
+      const slotPosition = index => index >= 0 ? referencePath[index % referencePath.length] : 'center';
       el.dataset.previous = flatIndex > 0 ? allWords[flatIndex - 1].text : '';
       el.dataset.next = flatIndex >= 0 && flatIndex < allWords.length - 1 ? allWords[flatIndex + 1].text : '';
+      el.dataset.previousPosition = slotPosition(flatIndex - 1);
+      el.dataset.nextPosition = slotPosition(flatIndex + 1);
       el.dataset.marker = flatIndex >= 0 && (flatIndex % 5 === 0 || flatIndex % 7 === 0) ? 'true' : 'false';
+      if (activeLyricStyle === 'reference' && el.dataset.stepIndex !== String(flatIndex)) {
+        el.dataset.stepIndex = String(flatIndex);
+        el.classList.remove('reference-step');
+        void el.offsetWidth;
+        el.classList.add('reference-step');
+      }
       const area = el.closest('.lyrics-content');
       const available = Math.max(180, (area?.clientWidth || 320) - 48);
       const sizeFactor = 0.58;
