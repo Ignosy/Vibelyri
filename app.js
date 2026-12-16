@@ -14,7 +14,7 @@ function timeLabel(seconds) {
 function setStatus(text) { $('syncTag').textContent = text; }
 let activeLyricStyle = 'bloom';
 let activeLyricPalette = 'orchid';
-let lyricOrientation = 'horizontal';
+let lyricOrientation = 'bottom';
 let lyricRainEnabled = true;
 function applyLyricStyle(style) {
   const allowed = ['bloom','spotlight','drift','echo','rainfall'];
@@ -42,7 +42,7 @@ function applyLyricPalette(palette) {
   });
 }
 function applyLyricOrientation(orientation) {
-  if (!['horizontal','vertical'].includes(orientation)) return;
+  if (!['right','bottom'].includes(orientation)) return;
   lyricOrientation = orientation;
   const panel = document.querySelector('.lyrics-panel');
   if (panel) panel.dataset.orientation = orientation;
@@ -521,6 +521,6 @@ document.querySelectorAll('[data-lyric-orientation]').forEach(button => {
 $('lyricRainToggle')?.addEventListener('click', () => applyLyricRain(!lyricRainEnabled));
 applyLyricStyle('bloom');
 applyLyricPalette('orchid');
-applyLyricOrientation('horizontal');
+applyLyricOrientation('bottom');
 applyLyricRain(true);
 spotifyInit();
