@@ -1724,3 +1724,130 @@ footer{border-color:#ffffff12;color:#777381}
 @media(max-width:900px){.style-editor{grid-template-columns:1fr!important}.style-editor-controls{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:600px){.style-editor-controls{grid-template-columns:1fr 1fr!important}.audio-reactivity-editor{grid-template-columns:1fr}.audio-capture-actions{width:100%}.audio-capture-actions button{flex:1}}
 @media(max-width:390px){.style-editor-controls{grid-template-columns:1fr!important}}
+
+
+/* SOFT FOCUS background: match the first reference video across every visualizer style. */
+.lyrics-panel[data-style] .lyrics-content {
+  background:
+    radial-gradient(ellipse 42% 34% at 18% 22%,color-mix(in srgb,var(--custom-bg-lavender,#b8a5c9) calc(var(--custom-bg-intensity,.72)*34%),transparent),transparent 76%),
+    radial-gradient(ellipse 38% 30% at 82% 76%,color-mix(in srgb,var(--custom-bg-accent,#b9a36e) calc(var(--custom-bg-intensity,.72)*34%),transparent),transparent 78%),
+    radial-gradient(ellipse 34% 26% at 54% 54%,color-mix(in srgb,var(--custom-bg-secondary,#9bb8a9) calc(var(--custom-bg-intensity,.72)*24%),transparent),transparent 80%),
+    var(--custom-bg-base,#08090d)!important;
+  isolation:isolate;
+}
+.lyrics-panel[data-style] .lyrics-content:before,
+.lyrics-panel[data-style] .lyrics-content:after {
+  filter:blur(var(--custom-bg-blur,42px))!important;
+  mix-blend-mode:screen;
+}
+.lyrics-panel[data-style] .lyrics-content:before {
+  background:
+    radial-gradient(ellipse at 24% 32%,color-mix(in srgb,var(--custom-bg-lavender,#b8a5c9) 42%,transparent),transparent 36%),
+    radial-gradient(ellipse at 76% 68%,color-mix(in srgb,var(--custom-bg-accent,#b9a36e) 38%,transparent),transparent 39%)!important;
+  opacity:calc(var(--custom-bg-intensity,.72) + var(--audio-bass,0)*.24)!important;
+  animation:softAuroraDrift var(--custom-bg-motion,14s) ease-in-out infinite alternate!important;
+}
+.lyrics-panel[data-style] .lyrics-content:after {
+  background:
+    radial-gradient(ellipse at 72% 24%,color-mix(in srgb,var(--custom-bg-secondary,#9bb8a9) 38%,transparent),transparent 34%),
+    radial-gradient(ellipse at 28% 78%,color-mix(in srgb,var(--custom-bg-lavender,#b8a5c9) 30%,transparent),transparent 38%)!important;
+  opacity:calc(var(--custom-bg-intensity,.72)*.86 + var(--audio-highs,0)*.2)!important;
+  animation:softAuroraDrift calc(var(--custom-bg-motion,14s)*1.24) ease-in-out infinite alternate-reverse!important;
+}
+@keyframes softAuroraDrift {
+  0%{transform:translate3d(-4%,-3%,0) scale(.96)}
+  50%{transform:translate3d(3%,2%,0) scale(1.05)}
+  100%{transform:translate3d(-1%,4%,0) scale(1.02)}
+}
+
+/* GOLD style: warm metallic typography and amber atmosphere. */
+.lyrics-panel[data-style="gold"] .lyrics-content {
+  background:
+    radial-gradient(ellipse at 50% 46%,rgba(190,139,58,.28),transparent 54%),
+    radial-gradient(ellipse at 14% 12%,rgba(237,194,116,.2),transparent 45%),
+    linear-gradient(145deg,#090806,#171108 58%,#090807)!important;
+}
+.lyrics-panel[data-style="gold"] .lyrics-content:before {
+  background:
+    radial-gradient(ellipse at 30% 25%,rgba(236,189,108,.44),transparent 34%),
+    radial-gradient(ellipse at 72% 78%,rgba(154,103,39,.4),transparent 38%)!important;
+  filter:blur(34px)!important;opacity:.85!important;
+  animation:goldAtmosphere 8s ease-in-out infinite alternate!important;
+}
+.lyrics-panel[data-style="gold"] .lyrics-content:after {
+  background:linear-gradient(115deg,transparent 28%,rgba(247,207,137,.12) 48%,transparent 66%)!important;
+  opacity:.8!important;animation:goldSweep 6s ease-in-out infinite alternate!important;
+}
+.lyrics-panel[data-style="gold"] .lyric-word.current-word {
+  color:var(--user-text-color,#f2d69a)!important;
+  font-weight:800!important;letter-spacing:-.055em!important;
+  text-shadow:0 2px 0 #9c7139,0 5px 0 #765329,0 10px 24px rgba(0,0,0,.7),0 0 30px rgba(225,174,88,.42)!important;
+  -webkit-text-stroke:.35px rgba(255,230,174,.5);
+  animation:goldWordIn var(--custom-animation-duration,.62s) cubic-bezier(.16,.78,.2,1) both!important;
+}
+.lyrics-panel[data-style="gold"] .lyric-word.current-word:before {
+  content:attr(data-word);position:absolute;inset:0;z-index:-1;
+  color:rgba(235,195,126,.36);transform:translateY(-.16em) scale(.94);
+  filter:blur(1px);pointer-events:none;
+}
+@keyframes goldWordIn {
+  0%{opacity:0;transform:translateY(24px) scale(.88);filter:blur(7px)}
+  55%{opacity:1;transform:translateY(-3px) scale(1.025);filter:blur(0)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes goldAtmosphere {from{transform:translate(-3%,-2%) scale(.96)}to{transform:translate(4%,3%) scale(1.08)}}
+@keyframes goldSweep {from{transform:translateX(-12%)}to{transform:translateX(12%)}}
+
+/* CYAN style: cold luminous stage, vertical beams and clean motion trails. */
+.lyrics-panel[data-style="cyan"] .lyrics-content {
+  background:
+    radial-gradient(ellipse at 50% 48%,rgba(36,161,188,.28),transparent 48%),
+    linear-gradient(180deg,#07141c,#061018 62%,#050b10)!important;
+}
+.lyrics-panel[data-style="cyan"] .lyrics-content:before {
+  background:repeating-linear-gradient(90deg,transparent 0 8%,rgba(104,225,242,.05) 8.3%,transparent 9.4% 16%),
+    linear-gradient(180deg,transparent 0%,rgba(75,207,230,.1) 35%,rgba(139,239,250,.22) 54%,transparent 100%)!important;
+  filter:blur(14px)!important;opacity:.9!important;
+  animation:cyanBeams 4.2s ease-in-out infinite alternate!important;
+}
+.lyrics-panel[data-style="cyan"] .lyrics-content:after {
+  background:radial-gradient(ellipse at 50% 55%,rgba(70,206,230,.35),transparent 58%)!important;
+  filter:blur(32px)!important;opacity:.8!important;
+  animation:cyanPulse 2.8s ease-in-out infinite!important;
+}
+.lyrics-panel[data-style="cyan"] .lyric-word.current-word {
+  color:var(--user-text-color,#e6fbff)!important;
+  font-weight:800!important;letter-spacing:-.055em!important;
+  text-shadow:0 0 7px rgba(221,250,255,.9),0 0 22px rgba(76,214,238,.8),0 0 48px rgba(30,171,205,.55)!important;
+  animation:cyanWordIn var(--custom-animation-duration,.48s) cubic-bezier(.18,.8,.2,1) both!important;
+}
+.lyrics-panel[data-style="cyan"] .lyric-word.current-word:before,
+.lyrics-panel[data-style="cyan"] .lyric-word.current-word:after {
+  content:attr(data-word);position:absolute;left:50%;top:50%;pointer-events:none;
+  white-space:nowrap;z-index:-1;color:rgba(99,224,245,.24);
+  text-shadow:0 0 18px rgba(65,207,234,.5);filter:blur(3px);
+}
+.lyrics-panel[data-style="cyan"] .lyric-word.current-word:before {
+  transform:translate(-50%,-50%) translateX(-.2em) scaleX(1.12);opacity:.7;
+}
+.lyrics-panel[data-style="cyan"] .lyric-word.current-word:after {
+  transform:translate(-50%,-50%) translateX(.2em) scaleX(1.16);opacity:.42;
+}
+@keyframes cyanWordIn {
+  0%{opacity:0;transform:translateY(12px) scale(.92);filter:blur(5px)}
+  45%{opacity:1;transform:translateY(-2px) scale(1.03);filter:blur(0)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes cyanBeams {from{transform:translateY(-4%) scaleX(.9)}to{transform:translateY(5%) scaleX(1.08)}}
+@keyframes cyanPulse {0%,100%{transform:scale(.9);opacity:.5}50%{transform:scale(1.12);opacity:.95}}
+
+/* New gallery previews match the Gold and Cyan visual identities. */
+.preview-gold{background:radial-gradient(ellipse at 50% 55%,#a97832,#201609 72%);color:#f3d9a6}
+.preview-gold:before{background:linear-gradient(120deg,#f1cf8b,#8e5e24,#e9bd73);animation:goldAtmosphere 5s ease-in-out infinite alternate}
+.preview-gold b{color:#f4dfb2;text-shadow:0 3px 0 #9c7139,0 7px 0 #67471f,0 12px 20px #000b}
+.preview-gold i,.preview-gold em{font:italic 600 13px 'Space Grotesk';color:#d5b477}
+.preview-cyan{background:linear-gradient(180deg,#0b2531,#061018);color:#e9fbff}
+.preview-cyan:before{background:repeating-linear-gradient(90deg,transparent 0 12%,#69dff222 13%,transparent 15% 23%);animation:cyanBeams 3s ease-in-out infinite alternate}
+.preview-cyan b{font-size:45px;color:#edfcff;text-shadow:0 0 8px #fff,0 0 25px #42cbe5,0 0 45px #1688a8}
+.preview-cyan i,.preview-cyan em{font:italic 600 9px 'DM Mono';color:#91dce9}
+@media(max-width:600px){.style-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
