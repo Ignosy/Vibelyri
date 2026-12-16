@@ -17,7 +17,7 @@ let activeLyricPalette = 'white';
 let lyricOrientation = 'bottom';
 let lyricRainEnabled = false;
 function applyLyricStyle(style) {
-  const allowed = ['bloom','spotlight','drift','echo','rainfall','kinetic','neon','typewriter','press','orbit','mosaic'];
+  const allowed = ['bloom','spotlight','drift','echo','rainfall','kinetic','neon','typewriter','press','orbit','slide','stack','splitmotion','zoom','blur','mirror','oversize','rise'];
   if (!allowed.includes(style)) return;
   activeLyricStyle = style;
   const panel = document.querySelector('.lyrics-panel');
@@ -315,32 +315,6 @@ $('playBtn').addEventListener('click', async () => {
 audio.addEventListener('play', () => $('playBtn').textContent = 'Ⅱ');
 audio.addEventListener('pause', () => $('playBtn').textContent = '▶');
 audio.addEventListener('loadedmetadata', () => $('duration').textContent = timeLabel(audio.duration));
-function updateMosaicStage(activeRowIndex, activeWordIndex) {
-  const stage = $('mosaicStage');
-  if (!stage) return;
-  if (activeRowIndex < 0 || activeWordIndex < 0 || !lyricRows[activeRowIndex]?.words?.length) {
-    stage.dataset.ready = 'false';
-    return;
-  }
-  let globalIndex = activeWordIndex;
-  for (let i = 0; i < activeRowIndex; i++) globalIndex += lyricRows[i]?.words?.length || 0;
-  const sequence = lyricRows.flatMap(row => (row.words || []).map(word => String(word.text || '')));
-  const offsets = [-7, -4, -2, 0, 2, 4, 6, 8];
-  stage.querySelectorAll('.mosaic-tile').forEach((tile, i) => {
-    const index = Math.max(0, Math.min(sequence.length - 1, globalIndex + offsets[i]));
-    const word = sequence[index] || sequence[globalIndex] || '';
-    if (tile.dataset.word !== word) {
-      tile.dataset.word = word;
-      const target = tile.querySelector('.mosaic-word');
-      if (target) { target.textContent = word; target.dataset.word = word; }
-      tile.classList.remove('word-arrive');
-      void tile.offsetWidth;
-      tile.classList.add('word-arrive');
-    }
-    tile.dataset.current = String(offsets[i] === 0);
-  });
-  stage.dataset.ready = 'true';
-}
 function updateLyricsAt(seconds) {
   if (!lyricRows.length || !lyricRows.some(row => row.time != null) || !Number.isFinite(seconds)) return;
   let active = -1;
@@ -354,7 +328,6 @@ function updateLyricsAt(seconds) {
       else break;
     }
   }
-  updateMosaicStage(active, activeWordIndex);
   document.querySelectorAll('.lyric-word').forEach(el => {
     const rowIndex = Number(el.closest('.lyric-line')?.dataset.index);
     const wordIndex = Number(el.dataset.wordIndex);
@@ -370,9 +343,13 @@ function updateLyricsAt(seconds) {
       const estimated = Math.min(maxSize, Math.max(36, available / Math.max(2.8, word.length * sizeFactor)));
       el.style.setProperty('--word-size', estimated + 'px');
       el.dataset.echo = word;
-      el.dataset.wordPosition = activeLyricStyle === 'drift' ? (wordIndex % 2 ? 'right' : 'left')
-        : activeLyricStyle === 'echo' ? (wordIndex % 2 ? 'lower' : 'upper')
-        : activeLyricStyle === 'rainfall' ? (wordIndex % 2 ? 'center-low' : 'center-high')
+      const alternating = wordIndex % 2 === 0;
+      el.dataset.wordPosition = ['drift','slide'].includes(activeLyricStyle) ? (alternating ? 'left' : 'right')
+        : ['stack'].includes(activeLyricStyle) ? (alternating ? 'top' : 'bottom')
+        : activeLyricStyle === 'echo' ? (alternating ? 'upper' : 'lower')
+        : activeLyricStyle === 'rainfall' ? (alternating ? 'center-high' : 'center-low')
+        : activeLyricStyle === 'mirror' ? (alternating ? 'normal' : 'flipped')
+        : activeLyricStyle === 'splitmotion' ? (alternating ? 'split-left' : 'split-right')
         : 'center';
     }
   });
