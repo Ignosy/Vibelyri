@@ -45,6 +45,85 @@ function startAudioReactivity() {
   audioAnalysisFrame=requestAnimationFrame(tick);
 }
 
+
+// Optional desktop workaround: analyse audio captured from a shared browser tab/window.
+let capturedAudioStream = null;
+let capturedAudioContext = null;
+let capturedAudioAnalyser = null;
+let capturedAudioFrame = 0;
+async function startSpotifyTabCapture() {
+  if (!navigator.mediaDevices?.getDisplayMedia) {
+    setCaptureStatus('Ta przeglądarka nie obsługuje przechwytywania dźwięku karty.');
+    return;
+  }
+  try {
+    stopSpotifyTabCapture(false);
+    setCaptureStatus('Wybierz kartę Spotify i zaznacz udostępnianie dźwięku…');
+    capturedAudioStream = await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});
+    const audioTracks = capturedAudioStream.getAudioTracks();
+    if (!audioTracks.length) {
+      stopSpotifyTabCapture(false);
+      setCaptureStatus('Nie otrzymano dźwięku. Wybierz kartę przeglądarki i włącz udostępnianie audio.');
+      return;
+    }
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    capturedAudioContext = new AudioContextClass();
+    capturedAudioAnalyser = capturedAudioContext.createAnalyser();
+    capturedAudioAnalyser.fftSize = 1024;
+    capturedAudioAnalyser.smoothingTimeConstant = .78;
+    capturedAudioContext.createMediaStreamSource(capturedAudioStream).connect(capturedAudioAnalyser);
+    await capturedAudioContext.resume();
+    const bins = new Uint8Array(capturedAudioAnalyser.frequencyBinCount);
+    const stage = document.querySelector('.lyrics-panel .lyrics-content');
+    const average = (from,to) => {
+      let total=0,count=0;
+      for(let i=from;i<Math.min(to,bins.length);i++){total+=bins[i];count++;}
+      return count ? total/(count*255) : 0;
+    };
+    const tick = () => {
+      if (!capturedAudioAnalyser || !capturedAudioStream?.getAudioTracks().some(track=>track.readyState==='live')) {
+        stopSpotifyTabCapture(false);
+        setCaptureStatus('Przechwytywanie zakończone.');
+        return;
+      }
+      capturedAudioAnalyser.getByteFrequencyData(bins);
+      const bass=Math.min(1,average(1,9)*2.1);
+      const mids=Math.min(1,average(9,65)*1.8);
+      const highs=Math.min(1,average(65,220)*2.2);
+      if(stage) {
+        stage.style.setProperty('--audio-bass',bass.toFixed(3));
+        stage.style.setProperty('--audio-mids',mids.toFixed(3));
+        stage.style.setProperty('--audio-highs',highs.toFixed(3));
+        stage.style.setProperty('--audio-pulse',Math.min(1,bass*.72+mids*.18+highs*.1).toFixed(3));
+      }
+      capturedAudioFrame=requestAnimationFrame(tick);
+    };
+    capturedAudioStream.getTracks().forEach(track=>track.addEventListener('ended',()=> {
+      stopSpotifyTabCapture(false);
+      setCaptureStatus('Przechwytywanie zatrzymane.');
+    },{once:true}));
+    setCaptureStatus('DŹWIĘK PRZECHWYTYWANY · LIVE');
+    tick();
+  } catch(error) {
+    stopSpotifyTabCapture(false);
+    setCaptureStatus(error?.name==='NotAllowedError' ? 'Nie udzielono zgody na przechwytywanie.' : 'Nie udało się przechwycić dźwięku.');
+  }
+}
+function stopSpotifyTabCapture(updateStatus=true) {
+  if(capturedAudioFrame) cancelAnimationFrame(capturedAudioFrame);
+  capturedAudioFrame=0;
+  if(capturedAudioStream) capturedAudioStream.getTracks().forEach(track=>track.stop());
+  capturedAudioStream=null;
+  if(capturedAudioContext) capturedAudioContext.close().catch(()=>{});
+  capturedAudioContext=null;
+  capturedAudioAnalyser=null;
+  if(updateStatus) setCaptureStatus('Przechwytywanie wyłączone.');
+}
+function setCaptureStatus(message) {
+  const el=$('audioCaptureStatus');
+  if(el) el.textContent=message;
+}
+
 function timeLabel(seconds) {
   if (!Number.isFinite(seconds)) return '0:00';
   const m = Math.floor(seconds / 60);
@@ -653,6 +732,12 @@ document.querySelectorAll('[data-lyric-style]').forEach(button => {
 )));
 $('styleColor')?.addEventListener('input', event => saveLyricStyleEdit('color', event.target.value));
 $('styleBackgroundColor')?.addEventListener('input', event => saveLyricStyleEdit('background', event.target.value));
+$('styleBackgroundBase')?.addEventListener('input', event => saveLyricStyleEdit('backgroundBase', event.target.value));
+$('styleBackgroundSecondary')?.addEventListener('input', event => saveLyricStyleEdit('backgroundSecondary', event.target.value));
+$('styleBackgroundIntensity')?.addEventListener('input', event => saveLyricStyleEdit('backgroundIntensity', Number(event.target.value)));
+$('styleBackgroundBlur')?.addEventListener('input', event => saveLyricStyleEdit('backgroundBlur', Number(event.target.value)));
+$('captureTabAudio')?.addEventListener('click', startSpotifyTabCapture);
+$('stopTabAudio')?.addEventListener('click', () => stopSpotifyTabCapture(true));
 $('styleReset')?.addEventListener('click', () => {
   delete lyricStyleEdits[activeLyricStyle];
   try { localStorage.setItem('vibelyri-style-edits', JSON.stringify(lyricStyleEdits)); } catch {}
