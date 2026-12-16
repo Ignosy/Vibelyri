@@ -325,16 +325,16 @@ function updateMosaicStage(activeRowIndex, activeWordIndex) {
   let globalIndex = activeWordIndex;
   for (let i = 0; i < activeRowIndex; i++) globalIndex += lyricRows[i]?.words?.length || 0;
   const sequence = lyricRows.flatMap(row => (row.words || []).map(word => String(word.text || '')));
-  const offsets = [-6, -3, -1, 0, 1, 3, 5, 7];
-  const tiles = stage.querySelectorAll('.mosaic-tile');
-  tiles.forEach((tile, i) => {
+  const offsets = [-7, -4, -2, 0, 2, 4, 6, 8];
+  stage.querySelectorAll('.mosaic-tile').forEach((tile, i) => {
     const index = Math.max(0, Math.min(sequence.length - 1, globalIndex + offsets[i]));
     const word = sequence[index] || sequence[globalIndex] || '';
-    const target = tile.querySelector('.mosaic-word');
-    if (target && target.textContent !== word) {
-      target.textContent = word;
+    if (tile.dataset.word !== word) {
+      tile.dataset.word = word;
+      const target = tile.querySelector('.mosaic-word');
+      if (target) target.textContent = word;
       tile.classList.remove('word-arrive');
-      void target.offsetWidth;
+      void tile.offsetWidth;
       tile.classList.add('word-arrive');
     }
     tile.dataset.current = String(offsets[i] === 0);
