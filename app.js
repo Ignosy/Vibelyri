@@ -374,9 +374,16 @@ function updateLyricsAt(seconds) {
     : null;
   const previousWord = document.querySelector('.lyric-word.current-word');
   if (previousWord && previousWord !== nextWord) {
+    const leavingWord = previousWord.cloneNode(true);
+    leavingWord.classList.remove('current-word','active-word');
+    leavingWord.classList.add('word-leaving');
+    leavingWord.removeAttribute('data-word-index');
     previousWord.classList.remove('current-word','active-word');
-    previousWord.classList.add('word-leaving');
-    previousWord.addEventListener('animationend', () => previousWord.classList.remove('word-leaving'), {once:true});
+    const stage = previousWord.closest('.lyrics-content');
+    if (stage) {
+      stage.appendChild(leavingWord);
+      leavingWord.addEventListener('animationend', () => leavingWord.remove(), {once:true});
+    }
   }
   document.querySelectorAll('.lyric-word').forEach(el => {
     const rowIndex = Number(el.closest('.lyric-line')?.dataset.index);
