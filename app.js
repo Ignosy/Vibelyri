@@ -153,9 +153,8 @@ const lyricStyleDefaults = {
 };
 let lyricStyleEdits = {};
 try { lyricStyleEdits = JSON.parse(localStorage.getItem('vibelyri-style-edits') || '{}') || {}; } catch { lyricStyleEdits = {}; }
-const lyricBackgroundDefaults = {backgroundBase:'#08090d',background:'#b9a36e',backgroundSecondary:'#9bb8a9',backgroundLavender:'#b8a5c9',backgroundIntensity:72,backgroundBlur:42,backgroundMotion:14};
 function getLyricStyleEdit(style = activeLyricStyle) {
- return {...lyricBackgroundDefaults,...(lyricStyleDefaults[style] || lyricStyleDefaults.bloom), ...(lyricStyleEdits[style] || {})};
+ return {...(lyricStyleDefaults[style] || lyricStyleDefaults.bloom), ...(lyricStyleEdits[style] || {})};
 }
 function applyLyricStyleEditor() {
  const panel=document.querySelector('.lyrics-panel'), edit=getLyricStyleEdit();
@@ -163,36 +162,12 @@ function applyLyricStyleEditor() {
   panel.style.setProperty('--custom-word-size',edit.size+'px');
   panel.style.setProperty('--custom-animation-duration',edit.speed+'s');
   panel.style.setProperty('--custom-glow',edit.glow+'px');
-  panel.style.setProperty('--custom-word-color',edit.color);
-  panel.style.setProperty('--user-text-color',edit.color);
-  panel.style.setProperty('--user-glow-color',edit.color);
-  panel.style.setProperty('--user-shadow-color',edit.color);
-  panel.style.setProperty('--user-accent-color',edit.color);
  }
  if($('styleEditorName')) $('styleEditorName').textContent=lyricStyleNames[activeLyricStyle] || activeLyricStyle;
  const controls=[['styleSize','size','styleSizeValue',v=>v+' px'],['styleSpeed','speed','styleSpeedValue',v=>Number(v).toFixed(2).replace('.',',')+' s'],['styleGlow','glow','styleGlowValue',v=>String(v)]];
  controls.forEach(([id,key,value,format])=>{if($(id)) $(id).value=edit[key];if($(value)) $(value).textContent=format(edit[key]);});
- if($('styleColor')) $('styleColor').value=edit.color;
- if($('styleBackgroundColor')) $('styleBackgroundColor').value=edit.background || '#b9a36e';
- if($('styleBackgroundBase')) $('styleBackgroundBase').value=edit.backgroundBase || '#08090d';
- if($('styleBackgroundSecondary')) $('styleBackgroundSecondary').value=edit.backgroundSecondary || '#9bb8a9';
- if($('styleBackgroundLavender')) $('styleBackgroundLavender').value=edit.backgroundLavender || '#b8a5c9';
- if($('styleBackgroundIntensity')) $('styleBackgroundIntensity').value=edit.backgroundIntensity ?? 72;
- if($('styleBackgroundBlur')) $('styleBackgroundBlur').value=edit.backgroundBlur ?? 42;
- if($('styleBackgroundMotion')) $('styleBackgroundMotion').value=edit.backgroundMotion ?? 14;
- if($('styleBackgroundIntensityValue')) $('styleBackgroundIntensityValue').textContent=(edit.backgroundIntensity ?? 72)+'%';
- if($('styleBackgroundBlurValue')) $('styleBackgroundBlurValue').textContent=(edit.backgroundBlur ?? 42)+' px';
- if($('styleBackgroundMotionValue')) $('styleBackgroundMotionValue').textContent=(edit.backgroundMotion ?? 14)+' s';
- if(panel) {
-  panel.style.setProperty('--custom-bg-accent',edit.background || '#b9a36e');
-  panel.style.setProperty('--custom-bg-base',edit.backgroundBase || '#08090d');
-  panel.style.setProperty('--custom-bg-secondary',edit.backgroundSecondary || '#9bb8a9');
-  panel.style.setProperty('--custom-bg-lavender',edit.backgroundLavender || '#b8a5c9');
-  panel.style.setProperty('--custom-bg-intensity',String((edit.backgroundIntensity ?? 72)/100));
-  panel.style.setProperty('--custom-bg-blur',(edit.backgroundBlur ?? 42)+'px');
-  panel.style.setProperty('--custom-bg-motion',(edit.backgroundMotion ?? 14)+'s');
- }
 }
+
 function saveLyricStyleEdit(key,value) {
  lyricStyleEdits[activeLyricStyle]={...getLyricStyleEdit(),[key]:value};
  try {localStorage.setItem('vibelyri-style-edits',JSON.stringify(lyricStyleEdits));} catch {}
@@ -216,22 +191,40 @@ function applyLyricStyle(style) {
   updateLyricsAt(selectedTrack?.spotifyUri ? (spotifyPositionMs + (spotifyIsPlaying ? Date.now() - spotifyPositionAt : 0)) / 1000 : audio.currentTime);
 }
 function applyLyricPalette(palette) {
-  const allowed = ['white','orchid','jade','orange','yellow','green','magenta','gold'];
-  if (!allowed.includes(palette)) return;
-  activeLyricPalette = palette;
-  const panel = document.querySelector('.lyrics-panel');
-  if (panel) {
-    panel.dataset.palette = palette;
-    const colors = {white:'#ffffff',orchid:'#dfc7ff',jade:'#b5ffe9',orange:'#ffd0a8',yellow:'#fff5a8',green:'#d8ffd2',magenta:'#ffb6e8',gold:'#ffe2a1'};
-    const color = colors[palette];
-    ['--user-text-color','--user-glow-color','--user-shadow-color','--user-accent-color','--custom-word-color'].forEach(name => panel.style.setProperty(name,color));
-  }
-  document.querySelectorAll('[data-lyric-palette]').forEach(button => {
-    const selected = button.dataset.lyricPalette === palette;
-    button.classList.toggle('selected', selected);
-    button.setAttribute('aria-pressed', String(selected));
-  });
+ const palettes = {
+  white:{text:'#ffffff',base:'#08090d',accent:'#d7dce8',secondary:'#8fa3bd',lavender:'#b6c3d8'},
+  orchid:{text:'#dfc7ff',base:'#0c0712',accent:'#a66be8',secondary:'#e3a9ed',lavender:'#7651bd'},
+  jade:{text:'#b5ffe9',base:'#04100e',accent:'#37d7ae',secondary:'#8ef0c8',lavender:'#4d9d89'},
+  orange:{text:'#ffd0a8',base:'#120904',accent:'#ff762e',secondary:'#f7b45b',lavender:'#d95c36'},
+  yellow:{text:'#fff5a8',base:'#100e03',accent:'#f2c52e',secondary:'#ffe88a',lavender:'#b58a25'},
+  green:{text:'#d8ffd2',base:'#061007',accent:'#66d65b',secondary:'#b0ed75',lavender:'#398b58'},
+  magenta:{text:'#ffb6e8',base:'#110512',accent:'#ed4bc1',secondary:'#ff9bdc',lavender:'#9e4ac6'},
+  gold:{text:'#ffe2a1',base:'#100b04',accent:'#e5a83d',secondary:'#ffd17a',lavender:'#9e6928'},
+  red:{text:'#ffc0c0',base:'#120506',accent:'#f04452',secondary:'#ff8b79',lavender:'#a92743'}
+ };
+ if (!palettes[palette]) return;
+ activeLyricPalette = palette;
+ const panel = document.querySelector('.lyrics-panel');
+ if (panel) {
+  panel.dataset.palette = palette;
+  const colors = palettes[palette];
+  panel.style.setProperty('--user-text-color',colors.text);
+  panel.style.setProperty('--user-glow-color',colors.accent);
+  panel.style.setProperty('--user-shadow-color',colors.accent);
+  panel.style.setProperty('--user-accent-color',colors.accent);
+  panel.style.setProperty('--custom-word-color',colors.text);
+  panel.style.setProperty('--custom-bg-base',colors.base);
+  panel.style.setProperty('--custom-bg-accent',colors.accent);
+  panel.style.setProperty('--custom-bg-secondary',colors.secondary);
+  panel.style.setProperty('--custom-bg-lavender',colors.lavender);
+ }
+ document.querySelectorAll('[data-lyric-palette]').forEach(button => {
+  const selected = button.dataset.lyricPalette === palette;
+  button.classList.toggle('selected', selected);
+  button.setAttribute('aria-pressed', String(selected));
+ });
 }
+
 function applyLyricOrientation(orientation) {
   if (!['right','bottom'].includes(orientation)) return;
   lyricOrientation = orientation;
