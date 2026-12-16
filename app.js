@@ -347,6 +347,7 @@ function updateLyricsAt(seconds) {
       const estimated = Math.min(maxSize, Math.max(36, available / Math.max(2.8, word.length * sizeFactor)));
       el.style.setProperty('--word-size', estimated + 'px');
       el.dataset.echo = word;
+      el.dataset.word = word;
       const alternating = wordIndex % 2 === 0;
       el.dataset.wordPosition = ['drift','slide'].includes(activeLyricStyle) ? (alternating ? 'left' : 'right')
         : ['stack'].includes(activeLyricStyle) ? (alternating ? 'top' : 'bottom')
