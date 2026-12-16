@@ -17,7 +17,7 @@ let activeLyricPalette = 'white';
 let lyricOrientation = 'bottom';
 let lyricRainEnabled = false;
 function applyLyricStyle(style) {
-  const allowed = ['bloom','spotlight','drift','echo','rainfall','slide','stack','splitmotion','zoom','blur','mirror','oversize','rise'];
+  const allowed = ['bloom','spotlight','drift','echo','rainfall','slide','stack','splitmotion','zoom','blur','mirror','oversize','rise','cinematic'];
   if (!allowed.includes(style)) return;
   activeLyricStyle = style;
   const panel = document.querySelector('.lyrics-panel');
@@ -342,9 +342,9 @@ function updateLyricsAt(seconds) {
       el.dataset.next = flatIndex >= 0 && flatIndex < allWords.length - 1 ? allWords[flatIndex + 1].text : '';
       const area = el.closest('.lyrics-content');
       const available = Math.max(180, (area?.clientWidth || 320) - 48);
-      const sizeFactor = activeLyricStyle === 'drift' ? 0.49 : activeLyricStyle === 'rainfall' ? 0.49 : 0.50;
-      const maxSize = activeLyricStyle === 'drift' ? 116 : 112;
-      const estimated = Math.min(maxSize, Math.max(36, available / Math.max(2.8, word.length * sizeFactor)));
+      const sizeFactor = 0.58;
+      const maxSize = ['slide','stack','splitmotion','blur','mirror','rise','cinematic'].includes(activeLyricStyle) ? 148 : 128;
+      const estimated = Math.min(maxSize, Math.max(46, available / Math.max(2.4, word.length * sizeFactor)));
       el.style.setProperty('--word-size', estimated + 'px');
       el.dataset.echo = word;
       el.dataset.word = word;
