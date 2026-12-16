@@ -208,7 +208,7 @@ async function spotifyAuthorize(){
  if(SPOTIFY_CLIENT_ID.startsWith('PASTE_')){spotifyMessage('Konfiguracja wymaga Client ID z Spotify Developer Dashboard. Zobacz instrukcję w README.');return;}
  const verifier=spotifyRandom(96),state=spotifyRandom(32);sessionStorage.setItem(SPOTIFY_VERIFIER_KEY,verifier);sessionStorage.setItem(SPOTIFY_STATE_KEY,state);
  const challenge=await spotifyHash(verifier);
- const params=new URLSearchParams({client_id:SPOTIFY_CLIENT_ID,response_type:'code',redirect_uri:SPOTIFY_REDIRECT_URI,code_challenge_method:'S256',code_challenge:challenge,state,scope:SPOTIFY_SCOPES});
+ const params=new URLSearchParams({client_id:SPOTIFY_CLIENT_ID,response_type:'code',redirect_uri:SPOTIFY_REDIRECT_URI,code_challenge_method:'S256',code_challenge:challenge,state,scope:SPOTIFY_SCOPES,show_dialog:'true'});
  location.href='https://accounts.spotify.com/authorize?'+params.toString();
 }
 async function spotifyExchange(code){
@@ -300,7 +300,7 @@ async function spotifyStartPlayer(){
  });
  return spotifyDeviceReadyPromise;
 }
-async function spotifyDisconnect(){if(spotifyPoller)clearInterval(spotifyPoller);if(spotifySyncTimer)clearInterval(spotifySyncTimer);spotifyPositionAt=0;if(spotifyPlayer){await spotifyPlayer.disconnect();spotifyPlayer=null;}spotifyDeviceId=null;sessionStorage.removeItem(SPOTIFY_TOKEN_KEY);lastSpotifyTrackId=null;spotifySetConnected(false);$('spotifyNow').hidden=true;$('spotifyResults').innerHTML='';spotifyMessage('Konto Spotify odłączone w tej sesji.');}
+async function spotifyDisconnect(){if(spotifyPoller){clearInterval(spotifyPoller);spotifyPoller=null;}if(spotifySyncTimer){clearInterval(spotifySyncTimer);spotifySyncTimer=null;}spotifyPositionAt=0;spotifyPositionMs=0;spotifyIsPlaying=false;if(spotifyPlayer){try{await spotifyPlayer.disconnect();}catch(e){console.warn('Spotify disconnect:',e);}spotifyPlayer=null;}spotifyDeviceId=null;spotifyDeviceReadyPromise=null;resolveSpotifyDeviceReady=null;sessionStorage.removeItem(SPOTIFY_TOKEN_KEY);sessionStorage.removeItem(SPOTIFY_VERIFIER_KEY);sessionStorage.removeItem(SPOTIFY_STATE_KEY);lastSpotifyTrackId=null;spotifySetConnected(false);$('spotifyNow').hidden=true;$('spotifyResults').innerHTML='';spotifyMessage('Wylogowano z Vibelyri. Możesz teraz połączyć inne konto Spotify.');}
 async function spotifyCallback(){
  const p=new URLSearchParams(location.search),code=p.get('code');if(p.get('error')){spotifyMessage('Logowanie anulowane: '+p.get('error'));history.replaceState({},document.title,location.pathname);return;}
  if(!code)return;if(p.get('state')!==sessionStorage.getItem(SPOTIFY_STATE_KEY)){spotifyMessage('Nieprawidłowy parametr state. Zaloguj się ponownie.');history.replaceState({},document.title,location.pathname);return;}
