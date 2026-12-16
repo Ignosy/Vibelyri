@@ -138,7 +138,7 @@ let lyricRainEnabled = false;
 const lyricStyleNames = {
  bloom:'01 · BLOOM',spotlight:'02 · SPOTLIGHT',drift:'03 · DRIFT',echo:'04 · ECHO',
  slide:'06 · EMBER',stack:'07 · DOUBLE',splitmotion:'08 · FLARE',zoom:'09 · IMPACT',blur:'10 · GHOST',
- mirror:'11 · REFLECT',oversize:'12 · HEADLINE',rise:'13 · SPARK',cinematic:'14 · CINEMATIC',reference:'15 · SOFT FOCUS'
+ mirror:'11 · REFLECT',oversize:'12 · HEADLINE',rise:'13 · SPARK',cinematic:'14 · CINEMATIC',reference:'15 · SOFT FOCUS',gold:'16 · GOLD',cyan:'17 · CYAN'
 };
 const lyricStyleDefaults = {
  bloom:{size:110,speed:.55,glow:22,color:'#ffffff'},spotlight:{size:110,speed:.55,glow:18,color:'#ffffff'},
@@ -147,12 +147,15 @@ const lyricStyleDefaults = {
  stack:{size:112,speed:.55,glow:18,color:'#ff9455'},splitmotion:{size:112,speed:.5,glow:18,color:'#ff8245'},
  zoom:{size:124,speed:.42,glow:28,color:'#ff9b55'},blur:{size:112,speed:.7,glow:18,color:'#ff744d'},
  mirror:{size:112,speed:.65,glow:18,color:'#ff8a55'},oversize:{size:132,speed:.5,glow:16,color:'#ff7845'},
- rise:{size:112,speed:.6,glow:22,color:'#ffad52'},cinematic:{size:128,speed:.62,glow:30,color:'#ff3e1f'},reference:{size:154,speed:.72,glow:12,color:'#d9c6e8',background:'#9b8960'}
+ rise:{size:112,speed:.6,glow:22,color:'#ffad52'},cinematic:{size:128,speed:.62,glow:30,color:'#ff3e1f'},reference:{size:154,speed:.72,glow:12,color:'#d9c6e8',background:'#b69b68'},
+ gold:{size:132,speed:.62,glow:22,color:'#f2d69a',background:'#b98a42',backgroundBase:'#090807',backgroundSecondary:'#b88b4d',backgroundLavender:'#d0b77e'},
+ cyan:{size:126,speed:.48,glow:28,color:'#e6fbff',background:'#2b9db2',backgroundBase:'#050b10',backgroundSecondary:'#42b8d0',backgroundLavender:'#a6e9f2'}
 };
 let lyricStyleEdits = {};
 try { lyricStyleEdits = JSON.parse(localStorage.getItem('vibelyri-style-edits') || '{}') || {}; } catch { lyricStyleEdits = {}; }
+const lyricBackgroundDefaults = {backgroundBase:'#08090d',background:'#b9a36e',backgroundSecondary:'#9bb8a9',backgroundLavender:'#b8a5c9',backgroundIntensity:72,backgroundBlur:42,backgroundMotion:14};
 function getLyricStyleEdit(style = activeLyricStyle) {
- return {...(lyricStyleDefaults[style] || lyricStyleDefaults.bloom), ...(lyricStyleEdits[style] || {})};
+ return {...lyricBackgroundDefaults,...(lyricStyleDefaults[style] || lyricStyleDefaults.bloom), ...(lyricStyleEdits[style] || {})};
 }
 function applyLyricStyleEditor() {
  const panel=document.querySelector('.lyrics-panel'), edit=getLyricStyleEdit();
@@ -170,8 +173,25 @@ function applyLyricStyleEditor() {
  const controls=[['styleSize','size','styleSizeValue',v=>v+' px'],['styleSpeed','speed','styleSpeedValue',v=>Number(v).toFixed(2).replace('.',',')+' s'],['styleGlow','glow','styleGlowValue',v=>String(v)]];
  controls.forEach(([id,key,value,format])=>{if($(id)) $(id).value=edit[key];if($(value)) $(value).textContent=format(edit[key]);});
  if($('styleColor')) $('styleColor').value=edit.color;
- if($('styleBackgroundColor')) $('styleBackgroundColor').value=edit.background || '#77705d';
- if(panel) panel.style.setProperty('--custom-bg-accent',edit.background || '#77705d');
+ if($('styleBackgroundColor')) $('styleBackgroundColor').value=edit.background || '#b9a36e';
+ if($('styleBackgroundBase')) $('styleBackgroundBase').value=edit.backgroundBase || '#08090d';
+ if($('styleBackgroundSecondary')) $('styleBackgroundSecondary').value=edit.backgroundSecondary || '#9bb8a9';
+ if($('styleBackgroundLavender')) $('styleBackgroundLavender').value=edit.backgroundLavender || '#b8a5c9';
+ if($('styleBackgroundIntensity')) $('styleBackgroundIntensity').value=edit.backgroundIntensity ?? 72;
+ if($('styleBackgroundBlur')) $('styleBackgroundBlur').value=edit.backgroundBlur ?? 42;
+ if($('styleBackgroundMotion')) $('styleBackgroundMotion').value=edit.backgroundMotion ?? 14;
+ if($('styleBackgroundIntensityValue')) $('styleBackgroundIntensityValue').textContent=(edit.backgroundIntensity ?? 72)+'%';
+ if($('styleBackgroundBlurValue')) $('styleBackgroundBlurValue').textContent=(edit.backgroundBlur ?? 42)+' px';
+ if($('styleBackgroundMotionValue')) $('styleBackgroundMotionValue').textContent=(edit.backgroundMotion ?? 14)+' s';
+ if(panel) {
+  panel.style.setProperty('--custom-bg-accent',edit.background || '#b9a36e');
+  panel.style.setProperty('--custom-bg-base',edit.backgroundBase || '#08090d');
+  panel.style.setProperty('--custom-bg-secondary',edit.backgroundSecondary || '#9bb8a9');
+  panel.style.setProperty('--custom-bg-lavender',edit.backgroundLavender || '#b8a5c9');
+  panel.style.setProperty('--custom-bg-intensity',String((edit.backgroundIntensity ?? 72)/100));
+  panel.style.setProperty('--custom-bg-blur',(edit.backgroundBlur ?? 42)+'px');
+  panel.style.setProperty('--custom-bg-motion',(edit.backgroundMotion ?? 14)+'s');
+ }
 }
 function saveLyricStyleEdit(key,value) {
  lyricStyleEdits[activeLyricStyle]={...getLyricStyleEdit(),[key]:value};
@@ -182,7 +202,7 @@ function saveLyricStyleEdit(key,value) {
 }
 
 function applyLyricStyle(style) {
-  const allowed = ['bloom','spotlight','drift','echo','slide','stack','splitmotion','zoom','blur','mirror','oversize','rise','cinematic','reference'];
+  const allowed = ['bloom','spotlight','drift','echo','slide','stack','splitmotion','zoom','blur','mirror','oversize','rise','cinematic','reference','gold','cyan'];
   if (!allowed.includes(style)) return;
   activeLyricStyle = style;
   const panel = document.querySelector('.lyrics-panel');
@@ -734,8 +754,10 @@ $('styleColor')?.addEventListener('input', event => saveLyricStyleEdit('color', 
 $('styleBackgroundColor')?.addEventListener('input', event => saveLyricStyleEdit('background', event.target.value));
 $('styleBackgroundBase')?.addEventListener('input', event => saveLyricStyleEdit('backgroundBase', event.target.value));
 $('styleBackgroundSecondary')?.addEventListener('input', event => saveLyricStyleEdit('backgroundSecondary', event.target.value));
+$('styleBackgroundLavender')?.addEventListener('input', event => saveLyricStyleEdit('backgroundLavender', event.target.value));
 $('styleBackgroundIntensity')?.addEventListener('input', event => saveLyricStyleEdit('backgroundIntensity', Number(event.target.value)));
 $('styleBackgroundBlur')?.addEventListener('input', event => saveLyricStyleEdit('backgroundBlur', Number(event.target.value)));
+$('styleBackgroundMotion')?.addEventListener('input', event => saveLyricStyleEdit('backgroundMotion', Number(event.target.value)));
 $('captureTabAudio')?.addEventListener('click', startSpotifyTabCapture);
 $('stopTabAudio')?.addEventListener('click', () => stopSpotifyTabCapture(true));
 $('styleReset')?.addEventListener('click', () => {
