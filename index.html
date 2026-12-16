@@ -96,29 +96,12 @@
       </div>
 
       <div class="lyric-customizer">
-        <div class="customizer-heading"><span class="mini-label">03 / TYPOGRAPHY & COLOUR</span><strong>Customize your lyrics</strong></div>
+        <div class="customizer-heading"><span class="mini-label">03 / VISUAL IDENTITY</span><strong>Customize your palette</strong></div>
         <div class="style-editor" id="styleEditor">
-          <div class="style-editor-title"><span class="mini-label">PERSONAL SETTINGS</span><strong id="styleEditorName">01 · BLOOM</strong><small>Ustawienia zapisują się osobno dla każdego stylu. Zmień styl, aby edytować jego własne parametry.</small></div>
-          <div class="style-editor-controls">
-            <label class="editor-control"><span>Rozmiar tekstu <b id="styleSizeValue">110 px</b></span><input id="styleSize" type="range" min="48" max="190" step="1" value="110"></label>
-            <label class="editor-control"><span>Czas wejścia <b id="styleSpeedValue">0,55 s</b></span><input id="styleSpeed" type="range" min="0.2" max="2.5" step="0.05" value="0.55"></label>
-            <label class="editor-control"><span>Poświata <b id="styleGlowValue">22</b></span><input id="styleGlow" type="range" min="0" max="48" step="1" value="22"></label>
-          </div>
-          
-        </div>\n        <div class="audio-reactivity-editor">
-          <div><span class="mini-label">LIVE AUDIO INPUT</span><strong>Reakcja tła na muzykę</strong><small>Na komputerze możesz przechwycić dźwięk karty, w której otwarte jest Vibelyri i gra Spotify. W oknie udostępniania wybierz tę kartę oraz włącz udostępnianie audio.</small></div>
-          <div class="audio-capture-actions"><button type="button" id="captureTabAudio">Przechwytuj dźwięk karty</button><button type="button" id="stopTabAudio">Zatrzymaj</button></div>
-          <p id="audioCaptureStatus" aria-live="polite">Analiza lokalnego pliku audio jest dostępna automatycznie. Przechwytywanie karty wymaga obsługiwanej przeglądarki desktopowej.</p>
-        </div>
-        <div class="customizer-row orientation-row">
-          <div class="customizer-label"><strong>Położenie wizualizera</strong><small>Wybierz miejsce panelu z animowanym tekstem.</small></div>
-          <div class="segmented-options">
-            <button type="button" data-lyric-orientation="right" aria-pressed="false">↗ Po prawej</button>
-            <button type="button" class="selected" data-lyric-orientation="bottom" aria-pressed="true">↓ Na dole</button>
-          </div>
+          <div class="style-editor-title"><span class="mini-label">CURRENT STYLE</span><strong id="styleEditorName">01 · BLOOM</strong><small>Wybierz jedną paletę. Zmieni ona jednocześnie tekst, światło, poświatę i tło we wszystkich stylach.</small></div>
         </div>
         <div class="customizer-row palette-row">
-          <div class="customizer-label"><strong>Paleta kolorów</strong><small>Jeden wybór zmienia tekst, poświatę i całą kolorystykę tła.</small></div>
+          <div class="customizer-label"><strong>Paleta kolorów</strong><small>Jedyny sposób zmiany kolorystyki wizualizera.</small></div>
           <div class="palette-options">
             <button type="button" class="palette-chip selected" data-lyric-palette="white" aria-label="White" aria-pressed="true"><i></i><span>White</span></button>
             <button type="button" class="palette-chip" data-lyric-palette="orchid" aria-label="Orchid" aria-pressed="false"><i></i><span>Orchid</span></button>
@@ -131,9 +114,10 @@
             <button type="button" class="palette-chip" data-lyric-palette="red" aria-label="Red" aria-pressed="false"><i></i><span>Red</span></button>
           </div>
         </div>
-        <div class="customizer-row rain-row">
-          <div class="customizer-label"><strong>Atmosfera deszczu</strong><small>Subtelne krople i refleksy w tle tekstu.</small></div>
-          <button type="button" id="lyricRainToggle" class="rain-toggle" aria-pressed="false"><span class="rain-icon">✧</span><span>Rain off</span><i></i></button>
+        <div class="audio-reactivity-editor">
+          <div><span class="mini-label">LIVE AUDIO INPUT</span><strong>Reakcja tła na muzykę</strong><small>Na komputerze możesz przechwycić dźwięk karty, w której otwarte jest Vibelyri i gra Spotify. W oknie udostępniania wybierz tę kartę oraz włącz udostępnianie audio.</small></div>
+          <div class="audio-capture-actions"><button type="button" id="captureTabAudio">Przechwytuj dźwięk karty</button><button type="button" id="stopTabAudio">Zatrzymaj</button></div>
+          <p id="audioCaptureStatus" aria-live="polite">Analiza lokalnego pliku audio jest dostępna automatycznie. Przechwytywanie karty wymaga obsługiwanej przeglądarki desktopowej.</p>
         </div>
       </div>
       <p class="styles-note">Wygląd tekstu zmienia się na żywo. Dokładność synchronizacji zależy od znaczników czasu dostępnych dla danego utworu.</p>
