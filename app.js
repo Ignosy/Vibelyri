@@ -344,12 +344,7 @@ function updateLyricsAt(seconds) {
         : 'center';
     }
   });
-  const activeEl = document.querySelector('.lyric-line.active');
-  if (activeEl && !activeEl.dataset.lastScrolled) {
-    document.querySelectorAll('.lyric-line').forEach(el => delete el.dataset.lastScrolled);
-    activeEl.dataset.lastScrolled = '1';
-    activeEl.scrollIntoView({block:'center',behavior:'smooth'});
-  }
+  // Celowo bez scrollIntoView: synchronizacja tekstu nie może przesuwać całej strony.
 }
 audio.addEventListener('timeupdate', () => {
   $('currentTime').textContent = timeLabel(audio.currentTime);
