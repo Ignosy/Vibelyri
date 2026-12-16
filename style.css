@@ -1427,7 +1427,7 @@ footer{border-color:#ffffff12;color:#777381}
   background:#08090a!important;
   border-color:rgba(220,215,190,.12)!important;
 }
-.lyrics-panel .lyrics-content {
+.lyrics-panel[data-style] .lyrics-content {
   isolation:isolate;
   overflow:hidden;
   background:
@@ -1438,7 +1438,7 @@ footer{border-color:#ffffff12;color:#777381}
     radial-gradient(ellipse 45% 45% at 50% 50%,rgba(48,43,42,.35),transparent 78%),
     #090a0b!important;
 }
-.lyrics-panel .lyrics-content:before {
+.lyrics-panel[data-style] .lyrics-content:before {
   content:"";
   position:absolute;inset:-12%;
   z-index:0;pointer-events:none;
@@ -1448,7 +1448,12 @@ footer{border-color:#ffffff12;color:#777381}
     radial-gradient(ellipse at 52% 0%,rgba(190,169,112,.16),transparent 25%),
     radial-gradient(ellipse at 50% 100%,rgba(181,169,190,.14),transparent 25%);
   filter:blur(24px);
-  opacity:.9;
+  opacity:.9!important;
+  background:
+    radial-gradient(ellipse at 5% 48%,rgba(190,205,172,.2),transparent 24%),
+    radial-gradient(ellipse at 95% 50%,rgba(197,177,204,.19),transparent 25%),
+    radial-gradient(ellipse at 52% 0%,rgba(190,169,112,.16),transparent 25%),
+    radial-gradient(ellipse at 50% 100%,rgba(181,169,190,.14),transparent 25%)!important;
 }
 .lyrics-panel .lyrics-content .lyric-line {position:relative;z-index:1}
 
