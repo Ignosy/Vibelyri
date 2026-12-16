@@ -194,7 +194,7 @@ const SPOTIFY_CLIENT_ID = '9cc647f93ef540909805f8c55c3e276d';
 const SPOTIFY_REDIRECT_URI = 'https://vibely-beryl-six.vercel.app/';
 const SPOTIFY_SCOPES = ['user-read-private','user-read-email','user-read-playback-state','user-read-currently-playing','user-modify-playback-state','streaming'].join(' ');
 const SPOTIFY_TOKEN_KEY='vibelyri_spotify_tokens', SPOTIFY_VERIFIER_KEY='vibelyri_spotify_verifier', SPOTIFY_STATE_KEY='vibelyri_spotify_state';
-let spotifyPlayer=null, spotifyPoller=null, lastSpotifyTrackId=null, spotifyDeviceId=null;
+let spotifyPlayer=null, spotifyPoller=null, lastSpotifyTrackId=null, spotifyDeviceId=null, spotifyDeviceReadyPromise=null, resolveSpotifyDeviceReady=null;
 let spotifyPositionMs=0, spotifyPositionAt=0, spotifyIsPlaying=false, spotifySyncTimer=null;
 
 function spotifyMessage(message){$('spotifyMessage').textContent=message;}
@@ -236,7 +236,7 @@ async function spotifySearch(){
  try{const data=await spotifyApi('/search?'+new URLSearchParams({q,type:'track',limit:'8'}));const tracks=data.tracks?.items||[];$('spotifyResults').innerHTML='';
  if(!tracks.length){$('spotifyResults').innerHTML='<p class="hint">Nie znaleziono utworów.</p>';return;}
  tracks.forEach(track=>{const artist=track.artists.map(a=>a.name).join(', '),btn=document.createElement('button');btn.className='result-item';btn.innerHTML='<span><strong>'+escapeHTML(track.name)+'</strong><span>'+escapeHTML(artist)+' · '+escapeHTML(track.album.name)+'</span></span><em>SPOTIFY</em>';
- btn.addEventListener('click',async()=>{$('trackSearch').value=track.name+' '+artist;displayTrack({trackName:track.name,artistName:artist,spotifyUri:track.uri});searchLyrics();if(track.album.images?.[0]?.url)$('cover').style.backgroundImage='url("'+track.album.images[0].url+'")';try{if(!spotifyDeviceId)throw Error('Odtwarzacz Vibelyri nie jest gotowy. Spotify Web Playback SDK wymaga konta Premium.');await spotifyApi('/me/player/play?device_id='+encodeURIComponent(spotifyDeviceId),{method:'PUT',body:JSON.stringify({uris:[track.uri]})});}catch(e){spotifyMessage(e.message);}});$('spotifyResults').appendChild(btn);});
+ btn.addEventListener('click',async()=>{$('trackSearch').value=track.name+' '+artist;displayTrack({trackName:track.name,artistName:artist,spotifyUri:track.uri});searchLyrics();if(track.album.images?.[0]?.url)$('cover').style.backgroundImage='url("'+track.album.images[0].url+'")';try{const deviceId=spotifyDeviceId||await spotifyStartPlayer();await spotifyApi('/me/player/play?device_id='+encodeURIComponent(deviceId),{method:'PUT',body:JSON.stringify({uris:[track.uri]})});spotifyMessage('Odtwarzanie uruchomione w Vibelyri.');}catch(e){spotifyMessage(e.message);}});$('spotifyResults').appendChild(btn);});
  }catch(e){$('spotifyResults').innerHTML='<p class="hint">'+escapeHTML(e.message)+'</p>';}finally{$('spotifySearchBtn').disabled=false;}
 }
 function spotifyShow(state){
@@ -248,38 +248,57 @@ function spotifyShow(state){
 }
 async function spotifyPoll(){try{const state=await spotifyApi('/me/player');if(state)spotifyShow(state);else{$('spotifyNow').hidden=true;spotifyMessage('Konto połączone. Nie wykryto aktywnego odtwarzania.');}}catch(e){spotifyMessage(e.message);}}
 async function spotifyStartPlayer(){
- if(spotifyPlayer)return;
+ if(spotifyDeviceId)return spotifyDeviceId;
+ if(spotifyDeviceReadyPromise)return spotifyDeviceReadyPromise;
  if(!window.Spotify){
   await new Promise((resolve,reject)=>{
    const script=document.createElement('script');script.src='https://sdk.scdn.co/spotify-player.js';
    script.onload=resolve;script.onerror=()=>reject(Error('Nie udało się załadować Spotify Web Playback SDK.'));
-   document.head.appendChild(script);
    window.onSpotifyWebPlaybackSDKReady=resolve;
+   document.head.appendChild(script);
   });
  }
  if(!window.Spotify?.Player)throw Error('Spotify Web Playback SDK nie jest dostępny.');
- spotifyPlayer=new Spotify.Player({
-  name:'Vibelyri Web Player',
-  getOAuthToken:async cb=>{try{cb(await spotifyAccess());}catch(e){spotifyMessage(e.message);}},
-  volume:0.75
+ spotifyDeviceReadyPromise=new Promise((resolve,reject)=>{
+  resolveSpotifyDeviceReady=resolve;
+  const timeout=setTimeout(()=>{
+   spotifyDeviceReadyPromise=null;resolveSpotifyDeviceReady=null;
+   reject(Error('Spotify nie udostępniło jeszcze odtwarzacza. Odczekaj chwilę i spróbuj ponownie.'));
+  },20000);
+  spotifyPlayer=new Spotify.Player({
+   name:'Vibelyri Web Player',
+   getOAuthToken:async cb=>{try{cb(await spotifyAccess());}catch(e){spotifyMessage(e.message);}},
+   volume:0.75
+  });
+  spotifyPlayer.addListener('ready',async({device_id})=>{
+   spotifyDeviceId=device_id;
+   try{
+    await spotifyApi('/me/player',{method:'PUT',body:JSON.stringify({device_ids:[device_id],play:false})});
+    spotifyMessage('Odtwarzacz Vibelyri jest gotowy. Uruchamiam wybrany utwór…');
+   }catch(e){spotifyMessage('Odtwarzacz gotowy, ale przełączenie urządzenia nie powiodło się: '+e.message);}
+   clearTimeout(timeout);
+   if(resolveSpotifyDeviceReady)resolveSpotifyDeviceReady(device_id);
+   resolveSpotifyDeviceReady=null;
+  });
+  spotifyPlayer.addListener('not_ready',()=>spotifyMessage('Odtwarzacz Vibelyri jest chwilowo niedostępny.'));
+  spotifyPlayer.addListener('player_state_changed',state=>{
+   if(!state)return;
+   const t=state.track_window.current_track;
+   spotifyShow({item:{id:t.id,name:t.name,artists:t.artists,duration_ms:t.duration_ms},progress_ms:state.position,is_playing:!state.paused});
+  });
+  spotifyPlayer.addListener('initialization_error',e=>spotifyMessage('Błąd inicjalizacji odtwarzacza: '+e.message));
+  spotifyPlayer.addListener('authentication_error',e=>spotifyMessage('Błąd autoryzacji odtwarzacza: '+e.message));
+  spotifyPlayer.addListener('account_error',e=>spotifyMessage('Spotify Web Playback SDK wymaga Premium: '+e.message));
+  spotifyPlayer.connect().then(connected=>{
+   if(!connected && !spotifyDeviceId){
+    clearTimeout(timeout);spotifyDeviceReadyPromise=null;resolveSpotifyDeviceReady=null;
+    reject(Error('Nie udało się połączyć odtwarzacza Spotify.'));
+   }
+  }).catch(error=>{
+   clearTimeout(timeout);spotifyDeviceReadyPromise=null;resolveSpotifyDeviceReady=null;reject(error);
+  });
  });
- spotifyPlayer.addListener('ready',async({device_id})=>{
-  spotifyDeviceId=device_id;
-  try{
-   await spotifyApi('/me/player',{method:'PUT',body:JSON.stringify({device_ids:[device_id],play:false})});
-   spotifyMessage('Odtwarzacz Vibelyri jest gotowy. Wybierz urządzenie Vibelyri w Spotify Connect.');
-  }catch(e){spotifyMessage('Odtwarzacz gotowy, ale nie udało się przełączyć urządzenia: '+e.message);}
- });
- spotifyPlayer.addListener('not_ready',()=>spotifyMessage('Odtwarzacz Vibelyri jest chwilowo niedostępny.'));
- spotifyPlayer.addListener('player_state_changed',state=>{
-  if(!state)return;
-  const t=state.track_window.current_track;
-  spotifyShow({item:{id:t.id,name:t.name,artists:t.artists,duration_ms:t.duration_ms},progress_ms:state.position,is_playing:!state.paused});
- });
- spotifyPlayer.addListener('initialization_error',e=>spotifyMessage('Błąd inicjalizacji odtwarzacza: '+e.message));
- spotifyPlayer.addListener('authentication_error',e=>spotifyMessage('Błąd autoryzacji odtwarzacza: '+e.message));
- spotifyPlayer.addListener('account_error',e=>spotifyMessage('Spotify Web Playback SDK wymaga Premium: '+e.message));
- await spotifyPlayer.connect();
+ return spotifyDeviceReadyPromise;
 }
 async function spotifyDisconnect(){if(spotifyPoller)clearInterval(spotifyPoller);if(spotifySyncTimer)clearInterval(spotifySyncTimer);spotifyPositionAt=0;if(spotifyPlayer){await spotifyPlayer.disconnect();spotifyPlayer=null;}spotifyDeviceId=null;sessionStorage.removeItem(SPOTIFY_TOKEN_KEY);lastSpotifyTrackId=null;spotifySetConnected(false);$('spotifyNow').hidden=true;$('spotifyResults').innerHTML='';spotifyMessage('Konto Spotify odłączone w tej sesji.');}
 async function spotifyCallback(){
