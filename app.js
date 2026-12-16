@@ -336,6 +336,10 @@ function updateLyricsAt(seconds) {
     el.classList.toggle('current-word', current);
     if (current) {
       const word = activeLine.words[wordIndex]?.text || '';
+      const allWords = lyricRows.flatMap((row, ri) => (row.words || []).map((item, wi) => ({text:item.text, row:ri, index:wi})));
+      const flatIndex = allWords.findIndex(item => item.row === rowIndex && item.index === wordIndex);
+      el.dataset.previous = flatIndex > 0 ? allWords[flatIndex - 1].text : '';
+      el.dataset.next = flatIndex >= 0 && flatIndex < allWords.length - 1 ? allWords[flatIndex + 1].text : '';
       const area = el.closest('.lyrics-content');
       const available = Math.max(180, (area?.clientWidth || 320) - 48);
       const sizeFactor = activeLyricStyle === 'drift' ? 0.49 : activeLyricStyle === 'rainfall' ? 0.49 : 0.50;
