@@ -15,7 +15,7 @@ function setStatus(text) { $('syncTag').textContent = text; }
 let activeLyricStyle = 'bloom';
 let activeLyricPalette = 'orchid';
 let lyricOrientation = 'bottom';
-let lyricRainEnabled = true;
+let lyricRainEnabled = false;
 function applyLyricStyle(style) {
   const allowed = ['bloom','spotlight','drift','echo','rainfall'];
   if (!allowed.includes(style)) return;
@@ -60,6 +60,8 @@ function applyLyricRain(enabled) {
   if (toggle) {
     toggle.classList.toggle('selected', lyricRainEnabled);
     toggle.setAttribute('aria-pressed', String(lyricRainEnabled));
+    const label = toggle.querySelector('span:nth-child(2)');
+    if (label) label.textContent = lyricRainEnabled ? 'Rain on' : 'Rain off';
   }
 }
 function escapeHTML(value) {
@@ -522,5 +524,5 @@ $('lyricRainToggle')?.addEventListener('click', () => applyLyricRain(!lyricRainE
 applyLyricStyle('bloom');
 applyLyricPalette('orchid');
 applyLyricOrientation('bottom');
-applyLyricRain(true);
+applyLyricRain(false);
 spotifyInit();
