@@ -12,6 +12,19 @@ function timeLabel(seconds) {
   return `${m}:${s}`;
 }
 function setStatus(text) { $('syncTag').textContent = text; }
+let activeLyricStyle = 'pop';
+function applyLyricStyle(style) {
+  const allowed = ['pop','editorial','portal','split','mosaic'];
+  if (!allowed.includes(style)) return;
+  activeLyricStyle = style;
+  const panel = document.querySelector('.lyrics-panel');
+  if (panel) panel.dataset.style = style;
+  document.querySelectorAll('[data-lyric-style]').forEach(button => {
+    const selected = button.dataset.lyricStyle === style;
+    button.classList.toggle('selected', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
+}
 function escapeHTML(value) {
   return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
@@ -439,4 +452,8 @@ async function spotifyInit(){
  await spotifyCallback();if(spotifyTokens()){spotifySetConnected(true);spotifyMessage('Przywracanie połączenia ze Spotify…');try{await spotifyAccess();await spotifyPoll();if(spotifyPoller)clearInterval(spotifyPoller);spotifyPoller=setInterval(spotifyPoll,5000);if(spotifySyncTimer)clearInterval(spotifySyncTimer);spotifySyncTimer=setInterval(()=>{if(spotifyPositionAt)updateLyricsAt((spotifyPositionMs+(spotifyIsPlaying?Date.now()-spotifyPositionAt:0))/1000);},250);}catch(e){spotifyMessage(e.message);if(!spotifyTokens())spotifySetConnected(false);}}
 }
 let spotifyLastPlaying=false;const spotifyShowOriginal=spotifyShow;spotifyShow=function(state){spotifyLastPlaying=Boolean(state?.is_playing);spotifyShowOriginal(state);};
+document.querySelectorAll('[data-lyric-style]').forEach(button => {
+  button.addEventListener('click', () => applyLyricStyle(button.dataset.lyricStyle));
+});
+applyLyricStyle('pop');
 spotifyInit();
