@@ -1902,3 +1902,44 @@ footer{border-color:#ffffff12;color:#777381}
  .lyric-aside-group[data-aside-slot="2"]{top:2%;left:1%}
  .lyric-aside-group[data-aside-slot="3"]{bottom:2%;right:1%}
 }
+
+
+/* Unified palette drives every colour layer; energetic motion stays behind the lyrics. */
+.lyrics-panel[data-style] .lyrics-content{
+ background:
+  radial-gradient(ellipse 42% 42% at 18% 22%,color-mix(in srgb,var(--custom-bg-lavender,#b6c3d8) 22%,transparent),transparent 74%),
+  radial-gradient(ellipse 44% 38% at 82% 78%,color-mix(in srgb,var(--custom-bg-accent,#d7dce8) 23%,transparent),transparent 76%),
+  radial-gradient(ellipse 34% 30% at 55% 48%,color-mix(in srgb,var(--custom-bg-secondary,#8fa3bd) 16%,transparent),transparent 78%),
+  var(--custom-bg-base,#08090d)!important;
+}
+.lyrics-panel[data-style] .lyrics-content:before{
+ background:
+  radial-gradient(ellipse at 18% 35%,color-mix(in srgb,var(--custom-bg-accent,#d7dce8) 42%,transparent),transparent 38%),
+  radial-gradient(ellipse at 78% 68%,color-mix(in srgb,var(--custom-bg-lavender,#b6c3d8) 34%,transparent),transparent 42%),
+  radial-gradient(ellipse at 50% 5%,color-mix(in srgb,var(--custom-bg-secondary,#8fa3bd) 22%,transparent),transparent 40%)!important;
+ filter:blur(34px)!important;
+ opacity:calc(.48 + var(--audio-bass,0)*.14)!important;
+ mix-blend-mode:screen;
+ animation:paletteSurge 5.2s cubic-bezier(.45,0,.2,1) infinite alternate!important;
+}
+.lyrics-panel[data-style] .lyrics-content:after{
+ background:
+  linear-gradient(112deg,transparent 16%,color-mix(in srgb,var(--custom-bg-accent,#d7dce8) 13%,transparent) 44%,transparent 62%),
+  radial-gradient(ellipse at 70% 22%,color-mix(in srgb,var(--custom-bg-secondary,#8fa3bd) 22%,transparent),transparent 40%)!important;
+ filter:blur(25px)!important;
+ opacity:calc(.38 + var(--audio-highs,0)*.12)!important;
+ mix-blend-mode:screen;
+ animation:paletteSweep 3.8s ease-in-out infinite alternate-reverse!important;
+}
+@keyframes paletteSurge{
+ 0%{transform:translate3d(-9%,-5%,0) scale(.88) rotate(-5deg)}
+ 48%{transform:translate3d(7%,4%,0) scale(1.13) rotate(3deg)}
+ 100%{transform:translate3d(-3%,8%,0) scale(1.04) rotate(-2deg)}
+}
+@keyframes paletteSweep{
+ 0%{transform:translate3d(-12%,5%,0) scale(.92)}
+ 100%{transform:translate3d(12%,-5%,0) scale(1.12)}
+}
+.lyrics-panel[data-style] .lyric-word.current-word{
+ text-shadow:0 0 calc(var(--custom-glow,22px)*.7) var(--user-glow-color,#ffffff),0 4px 26px rgba(0,0,0,.55)!important;
+}
