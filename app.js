@@ -61,7 +61,8 @@ function applyLyricStyle(style) {
   if (!allowed.includes(style)) return;
   activeLyricStyle = style;
   const panel = document.querySelector('.lyrics-panel');
-  if (panel) panel.dataset.style = style;\n  applyLyricStyleEditor();
+  if (panel) panel.dataset.style = style;
+  applyLyricStyleEditor();
   document.querySelectorAll('[data-lyric-style]').forEach(button => {
     const selected = button.dataset.lyricStyle === style;
     button.classList.toggle('selected', selected);
@@ -585,7 +586,8 @@ document.querySelectorAll('[data-lyric-orientation]').forEach(button => {
   button.addEventListener('click', () => applyLyricOrientation(button.dataset.lyricOrientation));
 });
 $('lyricRainToggle')?.addEventListener('click', () => applyLyricRain(!lyricRainEnabled));
-applyLyricStyle('bloom');\napplyLyricStyleEditor();
+applyLyricStyle('bloom');
+applyLyricStyleEditor();
 applyLyricPalette('white');
 applyLyricOrientation('bottom');
 applyLyricRain(false);
