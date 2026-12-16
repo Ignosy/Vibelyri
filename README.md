@@ -27,6 +27,7 @@ LRCLIB i dostępność tekstu nie gwarantują praw do dowolnego komercyjnego wyk
 - Logowanie przez OAuth 2.0 Authorization Code with PKCE, bez Client Secret w kodzie przeglądarki.
 - Wyszukiwanie utworów w katalogu Spotify.
 - Wykrywanie aktualnie odtwarzanego utworu i pozycji przez Spotify Web API.
+- Synchronizacja podświetlanej linijki z pozycją Spotify; kliknięcie linijki z timestampem przewija odtwarzanie.
 - Przy wyborze utworu automatyczne wyszukiwanie tekstu w LRCLIB.
 
 ### Konfiguracja
