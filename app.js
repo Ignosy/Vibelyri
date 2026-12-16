@@ -634,7 +634,7 @@ $('clearBtn').addEventListener('click', () => {
   $('results').innerHTML = ''; setStatus('WAITING'); $('syncInfo').textContent = 'Synchronizacja oczekuje';
 });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  window.addEventListener('load', async () => { try { const registration = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }); await registration.update(); } catch {} });
 }
 
 /* Spotify OAuth 2.0 Authorization Code with PKCE. No Client Secret belongs in browser code. */
