@@ -1851,3 +1851,29 @@ footer{border-color:#ffffff12;color:#777381}
 .preview-cyan b{font-size:45px;color:#edfcff;text-shadow:0 0 8px #fff,0 0 25px #42cbe5,0 0 45px #1688a8}
 .preview-cyan i,.preview-cyan em{font:italic 600 9px 'DM Mono';color:#91dce9}
 @media(max-width:600px){.style-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Center the Gold and Cyan hero words inside the actual visualizer stage. */
+.lyrics-panel[data-style="gold"] .lyrics-content .lyric-word.current-word,
+.lyrics-panel[data-style="cyan"] .lyrics-content .lyric-word.current-word {
+  display:block!important;
+  position:absolute!important;
+  left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;
+  width:max-content!important;max-width:90%!important;
+  text-align:center!important;white-space:nowrap!important;
+  transform:translate(-50%,-50%)!important;
+  z-index:3!important;
+}
+.lyrics-panel[data-style="gold"] .lyrics-content .lyric-word.current-word {
+  font-size:clamp(48px,var(--custom-word-size,var(--word-size,132px)),174px)!important;
+}
+.lyrics-panel[data-style="cyan"] .lyrics-content .lyric-word.current-word {
+  font-size:clamp(48px,var(--custom-word-size,var(--word-size,126px)),168px)!important;
+}
+@media(max-width:600px){
+ .lyrics-panel[data-style="gold"] .lyrics-content .lyric-word.current-word,
+ .lyrics-panel[data-style="cyan"] .lyrics-content .lyric-word.current-word {
+   max-width:86vw!important;white-space:normal!important;
+   font-size:clamp(42px,var(--custom-word-size,var(--word-size,94px)),124px)!important;
+ }
+}
