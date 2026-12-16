@@ -58,7 +58,7 @@ async function startSpotifyTabCapture() {
   }
   try {
     stopSpotifyTabCapture(false);
-    setCaptureStatus('Wybierz kartę Spotify i zaznacz udostępnianie dźwięku…');
+    setCaptureStatus('Wybierz kartę Vibelyri i zaznacz udostępnianie dźwięku…');
     capturedAudioStream = await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});
     const audioTracks = capturedAudioStream.getAudioTracks();
     if (!audioTracks.length) {
