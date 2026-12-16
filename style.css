@@ -197,3 +197,21 @@ input[type=range]{accent-color:#a88bff;cursor:pointer}button:focus-visible,a:foc
 @keyframes lyricRain{from{background-position:0 -180px;transform:translateY(-12%)}to{background-position:0 260px;transform:translateY(12%)}}
 @media(max-width:900px){.style-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.style-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.style-preview{height:112px}.customizer-row{align-items:flex-start;flex-direction:column;gap:13px}.palette-options{justify-content:flex-start}.segmented-options{width:100%}.segmented-options button{flex:1}}
+
+
+/* Desktop: lyric visualizer sits below the player, never in a right-hand column. */
+@media (min-width: 761px) {
+  .studio-grid {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .left-column,
+  .lyrics-panel {
+    width: 100%;
+    min-width: 0;
+  }
+  .lyrics-panel {
+    min-height: 500px;
+  }
+}
