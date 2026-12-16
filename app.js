@@ -17,7 +17,7 @@ let activeLyricPalette = 'white';
 let lyricOrientation = 'bottom';
 let lyricRainEnabled = false;
 function applyLyricStyle(style) {
-  const allowed = ['bloom','spotlight','drift','echo','rainfall'];
+  const allowed = ['bloom','spotlight','drift','echo','rainfall','kinetic','neon','typewriter','press','orbit'];
   if (!allowed.includes(style)) return;
   activeLyricStyle = style;
   const panel = document.querySelector('.lyrics-panel');
@@ -338,7 +338,9 @@ function updateLyricsAt(seconds) {
       const word = activeLine.words[wordIndex]?.text || '';
       const area = el.closest('.lyrics-content');
       const available = Math.max(180, (area?.clientWidth || 320) - 48);
-      const estimated = Math.min(activeLyricStyle === 'rainfall' ? 88 : 82, Math.max(28, available / Math.max(3.4, word.length * (activeLyricStyle === 'rainfall' ? 0.53 : 0.58))));
+      const sizeFactor = activeLyricStyle === 'drift' ? 0.49 : activeLyricStyle === 'rainfall' ? 0.49 : 0.50;
+      const maxSize = activeLyricStyle === 'drift' ? 116 : 112;
+      const estimated = Math.min(maxSize, Math.max(36, available / Math.max(2.8, word.length * sizeFactor)));
       el.style.setProperty('--word-size', estimated + 'px');
       el.dataset.echo = word;
       el.dataset.wordPosition = activeLyricStyle === 'drift' ? (wordIndex % 2 ? 'right' : 'left')
