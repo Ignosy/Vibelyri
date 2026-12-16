@@ -332,7 +332,7 @@ function updateMosaicStage(activeRowIndex, activeWordIndex) {
     if (tile.dataset.word !== word) {
       tile.dataset.word = word;
       const target = tile.querySelector('.mosaic-word');
-      if (target) target.textContent = word;
+      if (target) { target.textContent = word; target.dataset.word = word; }
       tile.classList.remove('word-arrive');
       void tile.offsetWidth;
       tile.classList.add('word-arrive');
