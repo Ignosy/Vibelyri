@@ -783,23 +783,8 @@ document.querySelectorAll('[data-lyric-style]').forEach(button => {
   id === 'styleSize' ? 'size' : id === 'styleSpeed' ? 'speed' : 'glow',
   Number(event.target.value)
 )));
-$('styleColor')?.addEventListener('input', event => saveLyricStyleEdit('color', event.target.value));
-$('styleBackgroundColor')?.addEventListener('input', event => saveLyricStyleEdit('background', event.target.value));
-$('styleBackgroundBase')?.addEventListener('input', event => saveLyricStyleEdit('backgroundBase', event.target.value));
-$('styleBackgroundSecondary')?.addEventListener('input', event => saveLyricStyleEdit('backgroundSecondary', event.target.value));
-$('styleBackgroundLavender')?.addEventListener('input', event => saveLyricStyleEdit('backgroundLavender', event.target.value));
-$('styleBackgroundIntensity')?.addEventListener('input', event => saveLyricStyleEdit('backgroundIntensity', Number(event.target.value)));
-$('styleBackgroundBlur')?.addEventListener('input', event => saveLyricStyleEdit('backgroundBlur', Number(event.target.value)));
-$('styleBackgroundMotion')?.addEventListener('input', event => saveLyricStyleEdit('backgroundMotion', Number(event.target.value)));
 $('captureTabAudio')?.addEventListener('click', startSpotifyTabCapture);
 $('stopTabAudio')?.addEventListener('click', () => stopSpotifyTabCapture(true));
-$('styleReset')?.addEventListener('click', () => {
-  delete lyricStyleEdits[activeLyricStyle];
-  try { localStorage.setItem('vibelyri-style-edits', JSON.stringify(lyricStyleEdits)); } catch {}
-  applyLyricStyleEditor();
-  const now = selectedTrack?.spotifyUri ? (spotifyPositionMs + (spotifyIsPlaying ? Date.now() - spotifyPositionAt : 0)) / 1000 : audio.currentTime;
-  updateLyricsAt(now);
-});
 document.querySelectorAll('[data-lyric-palette]').forEach(button => {
   button.addEventListener('click', () => applyLyricPalette(button.dataset.lyricPalette));
 });
