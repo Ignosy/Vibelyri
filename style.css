@@ -1409,3 +1409,13 @@ footer{border-color:#ffffff12;color:#777381}
 .editor-reset:hover{border-color:#ff9b55;color:#fff}
 @media(max-width:760px){.style-editor{grid-template-columns:1fr;gap:13px}.style-editor-controls{grid-template-columns:1fr 1fr}.editor-reset{justify-self:start}}
 @media(prefers-reduced-motion:reduce){.preview-ember b,.preview-double b,.preview-flare b,.preview-reflect b,.preview-headline b,.preview-spark b,.preview-cinematic b{animation:none!important}}
+
+/* Shared editor values apply to every selected style, including 01-05 and 09-10. */
+.lyrics-panel .lyrics-content .lyric-word.current-word{
+ font-size:clamp(42px,var(--custom-word-size,var(--word-size,112px)),190px)!important;
+ color:var(--custom-word-color,currentColor)!important;
+ animation-duration:var(--custom-animation-duration,initial)!important;
+}
+.lyrics-panel .lyrics-content .lyric-word.current-word{
+ text-shadow:0 0 var(--custom-glow,0px) color-mix(in srgb,var(--custom-word-color,currentColor) 58%,transparent);
+}
