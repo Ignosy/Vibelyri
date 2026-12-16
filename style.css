@@ -20,3 +20,6 @@ input[type=range]{accent-color:#a88bff;cursor:pointer}button:focus-visible,a:foc
 .spotify-player-actions{display:flex;gap:8px;margin-top:7px}.spotify-player-actions button{border:1px solid #ffffff20;border-radius:7px;background:#18251d;color:#e9f4eb;padding:7px 11px;cursor:pointer}
 .spotify-search .results{max-height:180px}.spotify-search .result-item em{color:#1ed760}
 @media(max-width:760px){.spotify-box{padding:13px}}
+
+/* Word-by-word karaoke highlighting */
+.lyric-word{display:inline;white-space:pre-wrap;color:inherit;transition:color .12s ease,text-shadow .12s ease}.lyric-word.active-word{color:#f7f5ff;text-shadow:0 0 15px #a88bff99}
