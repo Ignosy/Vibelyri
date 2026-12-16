@@ -64,7 +64,7 @@ async function searchLrclib(query) {
 
 let automaticLyricsRequest = 0;
 function normalizeMatch(value) {
-  return String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim();
+  return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim();
 }
 async function autoSelectLyricsForSpotify(track) {
   const requestId = ++automaticLyricsRequest;
@@ -97,8 +97,8 @@ async function autoSelectLyricsForSpotify(track) {
       if (durationDiff <= 3) score += 20;
       else if (durationDiff <= 8) score += 10;
       if (item.syncedLyrics) score += 8;
-      return { item, score, titleExact, artistExact, durationDiff };
-    }).filter(x => x.titleExact && (x.artistExact || x.score >= 130))
+      return { item, score, titleExact, artistExact, artistFirstMatch, durationDiff };
+    }).filter(x => x.titleExact && (x.artistExact || x.artistFirstMatch))
       .sort((a,b) => b.score - a.score);
 
     if (requestId !== automaticLyricsRequest) return;
@@ -109,7 +109,7 @@ async function autoSelectLyricsForSpotify(track) {
       return;
     }
     const synced = best.syncedLyrics ? parseLRC(best.syncedLyrics) : [];
-    const plain = (best.plainLyrics || '').split(/\\r?\\n/).filter(Boolean).map(text => ({time:null,text}));
+    const plain = (best.plainLyrics || '').split(/\r?\n/).filter(Boolean).map(text => ({time:null,text}));
     const lines = synced.length ? synced : plain;
     displayTrack({...best, spotifyUri:track.uri || 'spotify:track:' + track.id});
     renderLyrics(lines, Boolean(synced.length));
