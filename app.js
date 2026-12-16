@@ -15,26 +15,58 @@ function setStatus(text) { $('syncTag').textContent = text; }
 function escapeHTML(value) {
   return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+function estimateWordTimings(lines, durationSeconds) {
+  return lines.map((row, index) => {
+    const words = String(row.text || '').match(/\\S+/g) || [];
+    if (!words.length || row.time == null) return {...row, words: []};
+    const nextTimed = lines.slice(index + 1).find(item => item.time != null);
+    const start = Number(row.time);
+    const end = nextTimed ? Number(nextTimed.time) : (Number(durationSeconds) > start ? Number(durationSeconds) : start + Math.max(2, words.length * 0.32));
+    const span = Math.max(0.35, end - start);
+    if (Array.isArray(row.words) && row.words.length && row.words.every(w => Number.isFinite(Number(w.time)))) {
+      return {...row, words: row.words.map(w => ({text: w.text, time: Number(w.time)})), wordTimingExact: true};
+    }
+    const weights = words.map(word => Math.max(1, word.replace(/[^\\p{L}\\p{N}]/gu, '').length) + (/[.!?,;:]$/.test(word) ? 1.4 : 0));
+    const total = weights.reduce((sum, n) => sum + n, 0);
+    let elapsed = 0;
+    const timedWords = words.map((word, i) => {
+      const result = {text: word, time: start + span * elapsed / total};
+      elapsed += weights[i];
+      return result;
+    });
+    return {...row, words: timedWords, wordTimingExact: false};
+  });
+}
 function renderLyrics(lines, synced) {
-  lyricRows = lines || [];
+  lyricRows = (lines || []).map(row => ({...row}));
+  const hasLineTimes = lyricRows.some(row => row.time != null);
+  const hasExactWords = lyricRows.some(row => row.words?.length && row.wordTimingExact);
+  if (hasLineTimes) lyricRows = estimateWordTimings(lyricRows, Number(selectedTrack?.duration) || Number(spotifyDurationMs) / 1000);
   const host = $('lyrics');
   if (!lyricRows.length) {
     host.innerHTML = '<div class="empty-lyrics"><div class="wave">〰</div><strong>Nie znaleziono tekstu.</strong><p>Spróbuj innej wersji utworu lub dodaj plik LRC w kolejnej aktualizacji.</p></div>';
     setStatus('NO LYRICS'); $('syncInfo').textContent = 'Brak tekstu'; return;
   }
-  host.innerHTML = lyricRows.map((row, i) => `<div class="lyric-line" data-index="${i}" ${row.time != null ? `data-time="${row.time}"` : ''}>${escapeHTML(row.text)}</div>`).join('');
-  host.querySelectorAll('.lyric-line').forEach(el => el.addEventListener('click', async () => {
+  host.innerHTML = lyricRows.map((row, i) => {
+    const content = row.words?.length
+      ? row.words.map((word, wi) => `<span class="lyric-word" data-word-index="${wi}" data-word-time="${Number(word.time)}">${escapeHTML(word.text)}</span>`).join(' ')
+      : escapeHTML(row.text);
+    return `<div class="lyric-line" data-index="${i}" ${row.time != null ? `data-time="${row.time}"` : ''}>${content}</div>`;
+  }).join('');
+  host.querySelectorAll('.lyric-line').forEach(el => el.addEventListener('click', async event => {
     const row = lyricRows[Number(el.dataset.index)];
-    if (!row || row.time == null) return;
+    const wordEl = event.target.closest('.lyric-word');
+    const seekTime = wordEl ? Number(wordEl.dataset.wordTime) : row?.time;
+    if (!row || !Number.isFinite(seekTime)) return;
     if (selectedTrack?.spotifyUri) {
-      try { await spotifyApi('/me/player/seek?position_ms=' + Math.round(row.time * 1000), {method:'PUT'}); }
-      catch (error) { spotifyMessage('Nie udało się przeskoczyć do linijki: ' + error.message); }
+      try { await spotifyApi('/me/player/seek?position_ms=' + Math.round(seekTime * 1000), {method:'PUT'}); }
+      catch (error) { spotifyMessage('Nie udało się przeskoczyć do tekstu: ' + error.message); }
     } else if (Number.isFinite(audio.duration)) {
-      audio.currentTime = row.time;
+      audio.currentTime = seekTime;
     }
   }));
-  setStatus(synced ? 'SYNCED LYRICS' : 'PLAIN LYRICS');
-  $('syncInfo').textContent = synced ? 'Tekst z timestampami' : 'Tekst bez synchronizacji';
+  setStatus(hasLineTimes ? 'WORD SYNC' : 'PLAIN LYRICS');
+  $('syncInfo').textContent = hasExactWords ? 'Dokładna synchronizacja słów' : hasLineTimes ? 'Synchronizacja słów szacowana na podstawie timestampów linijek' : 'Tekst bez synchronizacji';
 }
 function parseLRC(lrc) {
   const out = [];
@@ -213,10 +245,11 @@ audio.addEventListener('play', () => $('playBtn').textContent = 'Ⅱ');
 audio.addEventListener('pause', () => $('playBtn').textContent = '▶');
 audio.addEventListener('loadedmetadata', () => $('duration').textContent = timeLabel(audio.duration));
 function updateLyricsAt(seconds) {
-  if (!lyricRows.length || lyricRows[0].time == null || !Number.isFinite(seconds)) return;
+  if (!lyricRows.length || !lyricRows.some(row => row.time != null) || !Number.isFinite(seconds)) return;
   let active = -1;
-  for (let i=0; i<lyricRows.length; i++) { if (lyricRows[i].time <= seconds) active = i; else break; }
+  for (let i=0; i<lyricRows.length; i++) { if (lyricRows[i].time != null && lyricRows[i].time <= seconds) active = i; else if (lyricRows[i].time != null) break; }
   document.querySelectorAll('.lyric-line').forEach((el,i) => el.classList.toggle('active', i === active));
+  document.querySelectorAll('.lyric-word').forEach(el => el.classList.toggle('active-word', Number(el.dataset.wordTime) <= seconds));
   const activeEl = document.querySelector('.lyric-line.active');
   if (activeEl && !activeEl.dataset.lastScrolled) {
     document.querySelectorAll('.lyric-line').forEach(el => delete el.dataset.lastScrolled);
