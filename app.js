@@ -16,12 +16,52 @@ let activeLyricStyle = 'bloom';
 let activeLyricPalette = 'white';
 let lyricOrientation = 'bottom';
 let lyricRainEnabled = false;
+const lyricStyleNames = {
+ bloom:'01 · BLOOM',spotlight:'02 · SPOTLIGHT',drift:'03 · DRIFT',echo:'04 · ECHO',rainfall:'05 · RAINFALL',
+ slide:'06 · EMBER',stack:'07 · DOUBLE',splitmotion:'08 · FLARE',zoom:'09 · IMPACT',blur:'10 · GHOST',
+ mirror:'11 · REFLECT',oversize:'12 · HEADLINE',rise:'13 · SPARK',cinematic:'14 · CINEMATIC'
+};
+const lyricStyleDefaults = {
+ bloom:{size:110,speed:.55,glow:22,color:'#ffffff'},spotlight:{size:110,speed:.55,glow:18,color:'#ffffff'},
+ drift:{size:104,speed:.8,glow:14,color:'#ffffff'},echo:{size:104,speed:.65,glow:20,color:'#ffffff'},
+ rainfall:{size:104,speed:.8,glow:18,color:'#ffffff'},slide:{size:116,speed:.55,glow:20,color:'#ff8245'},
+ stack:{size:112,speed:.55,glow:18,color:'#ff9455'},splitmotion:{size:112,speed:.5,glow:18,color:'#ff8245'},
+ zoom:{size:124,speed:.42,glow:28,color:'#ff9b55'},blur:{size:112,speed:.7,glow:18,color:'#ff744d'},
+ mirror:{size:112,speed:.65,glow:18,color:'#ff8a55'},oversize:{size:132,speed:.5,glow:16,color:'#ff7845'},
+ rise:{size:112,speed:.6,glow:22,color:'#ffad52'},cinematic:{size:128,speed:.62,glow:30,color:'#ff3e1f'}
+};
+let lyricStyleEdits = {};
+try { lyricStyleEdits = JSON.parse(localStorage.getItem('vibelyri-style-edits') || '{}') || {}; } catch { lyricStyleEdits = {}; }
+function getLyricStyleEdit(style = activeLyricStyle) {
+ return {...(lyricStyleDefaults[style] || lyricStyleDefaults.bloom), ...(lyricStyleEdits[style] || {})};
+}
+function applyLyricStyleEditor() {
+ const panel=document.querySelector('.lyrics-panel'), edit=getLyricStyleEdit();
+ if(panel) {
+  panel.style.setProperty('--custom-word-size',edit.size+'px');
+  panel.style.setProperty('--custom-animation-duration',edit.speed+'s');
+  panel.style.setProperty('--custom-glow',edit.glow+'px');
+  panel.style.setProperty('--custom-word-color',edit.color);
+ }
+ if($('styleEditorName')) $('styleEditorName').textContent=lyricStyleNames[activeLyricStyle] || activeLyricStyle;
+ const controls=[['styleSize','size','styleSizeValue',v=>v+' px'],['styleSpeed','speed','styleSpeedValue',v=>Number(v).toFixed(2).replace('.',',')+' s'],['styleGlow','glow','styleGlowValue',v=>String(v)]];
+ controls.forEach(([id,key,value,format])=>{if($(id)) $(id).value=edit[key];if($(value)) $(value).textContent=format(edit[key]);});
+ if($('styleColor')) $('styleColor').value=edit.color;
+}
+function saveLyricStyleEdit(key,value) {
+ lyricStyleEdits[activeLyricStyle]={...getLyricStyleEdit(),[key]:value};
+ try {localStorage.setItem('vibelyri-style-edits',JSON.stringify(lyricStyleEdits));} catch {}
+ applyLyricStyleEditor();
+ const now=selectedTrack?.spotifyUri ? (spotifyPositionMs+(spotifyIsPlaying?Date.now()-spotifyPositionAt:0))/1000 : audio.currentTime;
+ updateLyricsAt(now);
+}
+
 function applyLyricStyle(style) {
   const allowed = ['bloom','spotlight','drift','echo','rainfall','slide','stack','splitmotion','zoom','blur','mirror','oversize','rise','cinematic'];
   if (!allowed.includes(style)) return;
   activeLyricStyle = style;
   const panel = document.querySelector('.lyrics-panel');
-  if (panel) panel.dataset.style = style;
+  if (panel) panel.dataset.style = style;\n  applyLyricStyleEditor();
   document.querySelectorAll('[data-lyric-style]').forEach(button => {
     const selected = button.dataset.lyricStyle === style;
     button.classList.toggle('selected', selected);
@@ -35,7 +75,17 @@ function applyLyricPalette(palette) {
   activeLyricPalette = palette;
   const panel = document.querySelector('.lyrics-panel');
   if (panel) panel.dataset.palette = palette;
-  document.querySelectorAll('[data-lyric-palette]').forEach(button => {
+  
+['styleSize','styleSpeed','styleGlow'].forEach(id=>$(id)?.addEventListener('input',e=>saveLyricStyleEdit(id==='styleSize'?'size':id==='styleSpeed'?'speed':'glow',Number(e.target.value))));
+$('styleColor')?.addEventListener('input',e=>saveLyricStyleEdit('color',e.target.value));
+$('styleReset')?.addEventListener('click',()=>{
+ delete lyricStyleEdits[activeLyricStyle];
+ try {localStorage.setItem('vibelyri-style-edits',JSON.stringify(lyricStyleEdits));} catch {}
+ applyLyricStyleEditor();
+ const now=selectedTrack?.spotifyUri ? (spotifyPositionMs+(spotifyIsPlaying?Date.now()-spotifyPositionAt:0))/1000 : audio.currentTime;
+ updateLyricsAt(now);
+});
+document.querySelectorAll('[data-lyric-palette]').forEach(button => {
     const selected = button.dataset.lyricPalette === palette;
     button.classList.toggle('selected', selected);
     button.setAttribute('aria-pressed', String(selected));
@@ -533,7 +583,7 @@ document.querySelectorAll('[data-lyric-orientation]').forEach(button => {
   button.addEventListener('click', () => applyLyricOrientation(button.dataset.lyricOrientation));
 });
 $('lyricRainToggle')?.addEventListener('click', () => applyLyricRain(!lyricRainEnabled));
-applyLyricStyle('bloom');
+applyLyricStyle('bloom');\napplyLyricStyleEditor();
 applyLyricPalette('white');
 applyLyricOrientation('bottom');
 applyLyricRain(false);
