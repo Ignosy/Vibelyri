@@ -171,7 +171,7 @@ audio.addEventListener('timeupdate', () => {
   updateLyricsAt(audio.currentTime);
 });
 $('seek').addEventListener('input', () => { isSeeking = true; });
-$('seek').addEventListener('change', e => { if (Number.isFinite(audio.duration)) audio.currentTime = Number(e.target.value) / 1000 * audio.duration; isSeeking = false; });
+$('seek').addEventListener('change', async e => { const ratio = Number(e.target.value) / 1000; if (selectedTrack?.spotifyUri) { try { await spotifyApi('/me/player/seek?position_ms=' + Math.round(ratio * (spotifyDurationMs || 0)), {method:'PUT'}); } catch (error) { spotifyMessage('Nie udało się przewinąć utworu: ' + error.message); } } else if (Number.isFinite(audio.duration)) { audio.currentTime = ratio * audio.duration; } isSeeking = false; });
 $('volume').addEventListener('input', e => audio.volume = Number(e.target.value));
 $('backBtn').addEventListener('click', () => audio.currentTime = Math.max(0, audio.currentTime - 10));
 $('forwardBtn').addEventListener('click', () => { if (Number.isFinite(audio.duration)) audio.currentTime = Math.min(audio.duration, audio.currentTime + 10); });
@@ -195,7 +195,7 @@ const SPOTIFY_REDIRECT_URI = 'https://vibely-beryl-six.vercel.app/';
 const SPOTIFY_SCOPES = ['user-read-private','user-read-email','user-read-playback-state','user-read-currently-playing','user-modify-playback-state','streaming'].join(' ');
 const SPOTIFY_TOKEN_KEY='vibelyri_spotify_tokens', SPOTIFY_VERIFIER_KEY='vibelyri_spotify_verifier', SPOTIFY_STATE_KEY='vibelyri_spotify_state';
 let spotifyPlayer=null, spotifyPoller=null, lastSpotifyTrackId=null, spotifyDeviceId=null, spotifyDeviceReadyPromise=null, resolveSpotifyDeviceReady=null;
-let spotifyPositionMs=0, spotifyPositionAt=0, spotifyIsPlaying=false, spotifySyncTimer=null;
+let spotifyPositionMs=0, spotifyPositionAt=0, spotifyIsPlaying=false, spotifySyncTimer=null, spotifyDurationMs=0;
 
 function spotifyMessage(message){$('spotifyMessage').textContent=message;}
 function spotifyTime(ms){return timeLabel((Number(ms)||0)/1000);}
@@ -241,10 +241,23 @@ async function spotifySearch(){
 }
 function spotifyShow(state){
  if(!state?.item){$('spotifyNow').hidden=true;spotifyMessage('Konto połączone. Włącz utwór w Spotify, aby wykryć odtwarzanie.');return;}
- const track=state.item,artist=track.artists?.map(a=>a.name).join(', ')||'';$('spotifyNow').hidden=false;$('spotifyNowTitle').textContent=track.name||'Nieznany utwór';$('spotifyNowArtist').textContent=artist;
- $('spotifyPosition').textContent=spotifyTime(state.progress_ms);$('spotifyDuration').textContent=spotifyTime(track.duration_ms);$('spotifyProgressBar').style.width=Math.min(100,(state.progress_ms/(track.duration_ms||1))*100)+'%';
- if(track.id&&track.id!==lastSpotifyTrackId){lastSpotifyTrackId=track.id;$('trackSearch').value=track.name+' '+artist;displayTrack({trackName:track.name,artistName:artist});searchLyrics();}
- spotifyMessage(state.is_playing?'Spotify odtwarza muzykę. Wykryto utwór i pozycję.':'Spotify połączone. Odtwarzanie wstrzymane.');
+ const track=state.item,artist=track.artists?.map(a=>a.name).join(', ')||'';
+ spotifyPositionMs=Number(state.progress_ms)||0;
+ spotifyPositionAt=Date.now();
+ spotifyIsPlaying=Boolean(state.is_playing);
+ spotifyDurationMs=Number(track.duration_ms)||0;
+ $('spotifyNow').hidden=false;$('spotifyNowTitle').textContent=track.name||'Nieznany utwór';$('spotifyNowArtist').textContent=artist;
+ $('spotifyPosition').textContent=spotifyTime(spotifyPositionMs);$('spotifyDuration').textContent=spotifyTime(spotifyDurationMs);$('spotifyProgressBar').style.width=Math.min(100,(spotifyPositionMs/(spotifyDurationMs||1))*100)+'%';
+ $('currentTime').textContent=spotifyTime(spotifyPositionMs);$('duration').textContent=spotifyTime(spotifyDurationMs);
+ if(!isSeeking && spotifyDurationMs>0)$('seek').value=Math.round(spotifyPositionMs/spotifyDurationMs*1000);
+ if(track.id&&track.id!==lastSpotifyTrackId){
+  lastSpotifyTrackId=track.id;
+  $('trackSearch').value=track.name+' '+artist;
+  displayTrack({trackName:track.name,artistName:artist,spotifyUri:track.uri||(track.id?'spotify:track:'+track.id:undefined)});
+  searchLyrics();
+ }
+ updateLyricsAt(spotifyPositionMs/1000);
+ spotifyMessage(state.is_playing?'Spotify odtwarza muzykę. Tekst synchronizuje się z pozycją utworu.':'Spotify połączone. Odtwarzanie wstrzymane.');
 }
 async function spotifyPoll(){try{const state=await spotifyApi('/me/player');if(state)spotifyShow(state);else{$('spotifyNow').hidden=true;spotifyMessage('Konto połączone. Nie wykryto aktywnego odtwarzania.');}}catch(e){spotifyMessage(e.message);}}
 async function spotifyStartPlayer(){
@@ -300,7 +313,7 @@ async function spotifyStartPlayer(){
  });
  return spotifyDeviceReadyPromise;
 }
-async function spotifyDisconnect(){if(spotifyPoller){clearInterval(spotifyPoller);spotifyPoller=null;}if(spotifySyncTimer){clearInterval(spotifySyncTimer);spotifySyncTimer=null;}spotifyPositionAt=0;spotifyPositionMs=0;spotifyIsPlaying=false;if(spotifyPlayer){try{await spotifyPlayer.disconnect();}catch(e){console.warn('Spotify disconnect:',e);}spotifyPlayer=null;}spotifyDeviceId=null;spotifyDeviceReadyPromise=null;resolveSpotifyDeviceReady=null;sessionStorage.removeItem(SPOTIFY_TOKEN_KEY);sessionStorage.removeItem(SPOTIFY_VERIFIER_KEY);sessionStorage.removeItem(SPOTIFY_STATE_KEY);lastSpotifyTrackId=null;spotifySetConnected(false);$('spotifyNow').hidden=true;$('spotifyResults').innerHTML='';spotifyMessage('Wylogowano z Vibelyri. Możesz teraz połączyć inne konto Spotify.');}
+async function spotifyDisconnect(){if(spotifyPoller){clearInterval(spotifyPoller);spotifyPoller=null;}if(spotifySyncTimer){clearInterval(spotifySyncTimer);spotifySyncTimer=null;}spotifyPositionAt=0;spotifyPositionMs=0;spotifyDurationMs=0;spotifyIsPlaying=false;if(spotifyPlayer){try{await spotifyPlayer.disconnect();}catch(e){console.warn('Spotify disconnect:',e);}spotifyPlayer=null;}spotifyDeviceId=null;spotifyDeviceReadyPromise=null;resolveSpotifyDeviceReady=null;sessionStorage.removeItem(SPOTIFY_TOKEN_KEY);sessionStorage.removeItem(SPOTIFY_VERIFIER_KEY);sessionStorage.removeItem(SPOTIFY_STATE_KEY);lastSpotifyTrackId=null;spotifySetConnected(false);$('spotifyNow').hidden=true;$('spotifyResults').innerHTML='';spotifyMessage('Wylogowano z Vibelyri. Możesz teraz połączyć inne konto Spotify.');}
 async function spotifyCallback(){
  const p=new URLSearchParams(location.search),code=p.get('code');if(p.get('error')){spotifyMessage('Logowanie anulowane: '+p.get('error'));history.replaceState({},document.title,location.pathname);return;}
  if(!code)return;if(p.get('state')!==sessionStorage.getItem(SPOTIFY_STATE_KEY)){spotifyMessage('Nieprawidłowy parametr state. Zaloguj się ponownie.');history.replaceState({},document.title,location.pathname);return;}
