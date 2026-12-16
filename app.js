@@ -310,10 +310,50 @@ function renderLyrics(lines, synced) {
     setStatus('NO LYRICS'); $('syncInfo').textContent = 'Brak tekstu'; return;
   }
   host.innerHTML = lyricRows.map((row, i) => {
-    const content = row.words?.length
-      ? row.words.map((word, wi) => `<span class="lyric-word" data-word-index="${wi}" data-word-time="${Number(word.time)}">${escapeHTML(word.text)}</span>`).join(' ')
-      : escapeHTML(row.text);
-    return `<div class="lyric-line" data-index="${i}" ${row.time != null ? `data-time="${row.time}"` : ''}>${content}</div>`;
+    const sourceWords = row.words?.length ? row.words :
+      (String(row.text || '').match(/\S+/g) || []).map((text, wi) => ({text, time: row.time ?? null, _index: wi}));
+    let inAside = false;
+    let asideGroup = -1;
+    const tokens = sourceWords.map((word, wi) => {
+      const raw = String(word.text ?? '');
+      const opens = (raw.match(/\(/g) || []).length;
+      const closes = (raw.match(/\)/g) || []).length;
+      const aside = inAside || opens > 0;
+      if (opens > 0 && !inAside) asideGroup++;
+      const clean = raw.replace(/[()]/g, '');
+      const token = {text: clean, time: word.time, index: word._index ?? wi, aside, group: aside ? asideGroup : -1};
+      if (opens > closes) inAside = true;
+      else if (closes > 0) inAside = false;
+      return token;
+    }).filter(token => token.text);
+    const main = [];
+    const asideGroups = [];
+    let currentGroup = null;
+    tokens.forEach(token => {
+      const wordHTML = '<span class="lyric-word' + (token.aside ? ' lyric-aside-word' : '') +
+        '" data-word-index="' + token.index + '"' +
+        (token.time != null ? ' data-word-time="' + Number(token.time) + '"' : '') +
+        '>' + escapeHTML(token.text) + '</span>';
+      if (!token.aside) {
+        currentGroup = null;
+        main.push(wordHTML);
+      } else {
+        if (!currentGroup || currentGroup.id !== token.group) {
+          currentGroup = {id: token.group, words: []};
+          asideGroups.push(currentGroup);
+        }
+        currentGroup.words.push(wordHTML);
+      }
+    });
+    const mainHTML = '<span class="lyric-main">' + main.join(' ') + '</span>';
+    const asideHTML = asideGroups.length
+      ? '<span class="lyric-aside-layer">' + asideGroups.map((group, gi) =>
+          '<span class="lyric-aside-group" data-aside-slot="' + gi + '">' + group.words.join(' ') + '</span>'
+        ).join('') + '</span>'
+      : '';
+    return '<div class="lyric-line' + (asideGroups.length ? ' has-aside' : '') +
+      '" data-index="' + i + '"' + (row.time != null ? ' data-time="' + row.time + '"' : '') +
+      '>' + mainHTML + asideHTML + '</div>';
   }).join('');
   host.querySelectorAll('.lyric-line').forEach(el => el.addEventListener('click', async event => {
     const row = lyricRows[Number(el.dataset.index)];
