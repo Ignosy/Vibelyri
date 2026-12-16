@@ -261,7 +261,7 @@ function spotifyTime(ms){return timeLabel((Number(ms)||0)/1000);}
 function spotifyRandom(length=64){const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';const bytes=new Uint8Array(length);crypto.getRandomValues(bytes);return [...bytes].map(b=>chars[b%chars.length]).join('');}
 function spotifyB64(bytes){let s='';bytes.forEach(b=>s+=String.fromCharCode(b));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 async function spotifyHash(value){return spotifyB64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))));}
-function spotifyTokens(){try{return JSON.parse(sessionStorage.getItem(SPOTIFY_TOKEN_KEY)||'null');}catch{return null;}}
+function spotifyTokens(){try{const saved=localStorage.getItem(SPOTIFY_TOKEN_KEY);if(saved)return JSON.parse(saved);const legacy=sessionStorage.getItem(SPOTIFY_TOKEN_KEY);if(legacy){localStorage.setItem(SPOTIFY_TOKEN_KEY,legacy);sessionStorage.removeItem(SPOTIFY_TOKEN_KEY);return JSON.parse(legacy);}return null;}catch{return null;}}
 function spotifySetConnected(yes){$('spotifyIndicator').textContent=yes?'CONNECTED':'DISCONNECTED';$('spotifyIndicator').classList.toggle('connected',yes);$('spotifyConnect').hidden=yes;$('spotifyDisconnect').hidden=false;}
 async function spotifyAuthorize(){
  if(SPOTIFY_CLIENT_ID.startsWith('PASTE_')){spotifyMessage('Konfiguracja wymaga Client ID z Spotify Developer Dashboard. Zobacz instrukcję w README.');return;}
@@ -275,7 +275,7 @@ async function spotifyExchange(code){
  const body=new URLSearchParams({client_id:SPOTIFY_CLIENT_ID,grant_type:'authorization_code',code,redirect_uri:SPOTIFY_REDIRECT_URI,code_verifier:verifier});
  const res=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});const data=await res.json();
  if(!res.ok)throw Error(data.error_description||data.error||'Logowanie Spotify nie powiodło się.');
- sessionStorage.setItem(SPOTIFY_TOKEN_KEY,JSON.stringify({...data,expires_at:Date.now()+data.expires_in*1000}));sessionStorage.removeItem(SPOTIFY_VERIFIER_KEY);sessionStorage.removeItem(SPOTIFY_STATE_KEY);
+ localStorage.setItem(SPOTIFY_TOKEN_KEY,JSON.stringify({...data,expires_at:Date.now()+data.expires_in*1000}));sessionStorage.removeItem(SPOTIFY_VERIFIER_KEY);sessionStorage.removeItem(SPOTIFY_STATE_KEY);
 }
 async function spotifyAccess(){
  let t=spotifyTokens();if(!t?.access_token)throw Error('Połącz konto Spotify.');
@@ -283,8 +283,8 @@ async function spotifyAccess(){
  if(!t.refresh_token)throw Error('Sesja wygasła. Połącz konto ponownie.');
  const body=new URLSearchParams({client_id:SPOTIFY_CLIENT_ID,grant_type:'refresh_token',refresh_token:t.refresh_token});
  const res=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});const data=await res.json();
- if(!res.ok){sessionStorage.removeItem(SPOTIFY_TOKEN_KEY);throw Error('Sesja Spotify wygasła. Połącz konto ponownie.');}
- t={...t,...data,expires_at:Date.now()+data.expires_in*1000};sessionStorage.setItem(SPOTIFY_TOKEN_KEY,JSON.stringify(t));return t.access_token;
+ if(!res.ok){localStorage.removeItem(SPOTIFY_TOKEN_KEY);sessionStorage.removeItem(SPOTIFY_TOKEN_KEY);throw Error('Sesja Spotify wygasła. Połącz konto ponownie.');}
+ t={...t,...data,expires_at:Date.now()+data.expires_in*1000};localStorage.setItem(SPOTIFY_TOKEN_KEY,JSON.stringify(t));return t.access_token;
 }
 async function spotifyApi(path,options={}){
  const token=await spotifyAccess();const res=await fetch('https://api.spotify.com/v1'+path,{...options,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',...(options.headers||{})}});
@@ -373,7 +373,7 @@ async function spotifyStartPlayer(){
  });
  return spotifyDeviceReadyPromise;
 }
-async function spotifyDisconnect(){if(spotifyPoller){clearInterval(spotifyPoller);spotifyPoller=null;}if(spotifySyncTimer){clearInterval(spotifySyncTimer);spotifySyncTimer=null;}spotifyPositionAt=0;spotifyPositionMs=0;spotifyDurationMs=0;spotifyIsPlaying=false;if(spotifyPlayer){try{await spotifyPlayer.disconnect();}catch(e){console.warn('Spotify disconnect:',e);}spotifyPlayer=null;}spotifyDeviceId=null;spotifyDeviceReadyPromise=null;resolveSpotifyDeviceReady=null;sessionStorage.removeItem(SPOTIFY_TOKEN_KEY);sessionStorage.removeItem(SPOTIFY_VERIFIER_KEY);sessionStorage.removeItem(SPOTIFY_STATE_KEY);lastSpotifyTrackId=null;spotifySetConnected(false);$('spotifyNow').hidden=true;$('spotifyResults').innerHTML='';spotifyMessage('Wylogowano z Vibelyri. Możesz teraz połączyć inne konto Spotify.');}
+async function spotifyDisconnect(){if(spotifyPoller){clearInterval(spotifyPoller);spotifyPoller=null;}if(spotifySyncTimer){clearInterval(spotifySyncTimer);spotifySyncTimer=null;}spotifyPositionAt=0;spotifyPositionMs=0;spotifyDurationMs=0;spotifyIsPlaying=false;if(spotifyPlayer){try{await spotifyPlayer.disconnect();}catch(e){console.warn('Spotify disconnect:',e);}spotifyPlayer=null;}spotifyDeviceId=null;spotifyDeviceReadyPromise=null;resolveSpotifyDeviceReady=null;localStorage.removeItem(SPOTIFY_TOKEN_KEY);sessionStorage.removeItem(SPOTIFY_TOKEN_KEY);sessionStorage.removeItem(SPOTIFY_VERIFIER_KEY);sessionStorage.removeItem(SPOTIFY_STATE_KEY);lastSpotifyTrackId=null;spotifySetConnected(false);$('spotifyNow').hidden=true;$('spotifyResults').innerHTML='';spotifyMessage('Wylogowano z Vibelyri. Możesz teraz połączyć inne konto Spotify.');}
 async function spotifyCallback(){
  const p=new URLSearchParams(location.search),code=p.get('code');if(p.get('error')){spotifyMessage('Logowanie anulowane: '+p.get('error'));history.replaceState({},document.title,location.pathname);return;}
  if(!code)return;if(p.get('state')!==sessionStorage.getItem(SPOTIFY_STATE_KEY)){spotifyMessage('Nieprawidłowy parametr state. Zaloguj się ponownie.');history.replaceState({},document.title,location.pathname);return;}
@@ -384,7 +384,7 @@ async function spotifyInit(){
  $('spotifyPlayPause').addEventListener('click',async()=>{try{if(spotifyPlayer)await spotifyPlayer.togglePlay();else await spotifyApi('/me/player/'+(spotifyLastPlaying?'pause':'play'),{method:'PUT'});}catch(e){spotifyMessage(e.message);}});
  $('spotifyPrevious').addEventListener('click',async()=>{try{await spotifyApi('/me/player/previous',{method:'POST'});}catch(e){spotifyMessage(e.message);}});
  $('spotifyNext').addEventListener('click',async()=>{try{await spotifyApi('/me/player/next',{method:'POST'});}catch(e){spotifyMessage(e.message);}});
- await spotifyCallback();if(spotifyTokens()){try{await spotifyAccess();spotifySetConnected(true);await spotifyStartPlayer();await spotifyPoll();spotifyPoller=setInterval(spotifyPoll,5000);spotifySyncTimer=setInterval(()=>{if(spotifyPositionAt)updateLyricsAt((spotifyPositionMs+(spotifyIsPlaying?Date.now()-spotifyPositionAt:0))/1000);},250);}catch(e){spotifyMessage(e.message);spotifySetConnected(false);}}
+ await spotifyCallback();if(spotifyTokens()){spotifySetConnected(true);spotifyMessage('Przywracanie połączenia ze Spotify…');try{await spotifyAccess();await spotifyPoll();if(spotifyPoller)clearInterval(spotifyPoller);spotifyPoller=setInterval(spotifyPoll,5000);if(spotifySyncTimer)clearInterval(spotifySyncTimer);spotifySyncTimer=setInterval(()=>{if(spotifyPositionAt)updateLyricsAt((spotifyPositionMs+(spotifyIsPlaying?Date.now()-spotifyPositionAt:0))/1000);},250);}catch(e){spotifyMessage(e.message);if(!spotifyTokens())spotifySetConnected(false);}}
 }
 let spotifyLastPlaying=false;const spotifyShowOriginal=spotifyShow;spotifyShow=function(state){spotifyLastPlaying=Boolean(state?.is_playing);spotifyShowOriginal(state);};
 spotifyInit();
