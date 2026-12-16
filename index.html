@@ -103,16 +103,8 @@
             <label class="editor-control"><span>Rozmiar tekstu <b id="styleSizeValue">110 px</b></span><input id="styleSize" type="range" min="48" max="190" step="1" value="110"></label>
             <label class="editor-control"><span>Czas wejścia <b id="styleSpeedValue">0,55 s</b></span><input id="styleSpeed" type="range" min="0.2" max="2.5" step="0.05" value="0.55"></label>
             <label class="editor-control"><span>Poświata <b id="styleGlowValue">22</b></span><input id="styleGlow" type="range" min="0" max="48" step="1" value="22"></label>
-            <label class="editor-control editor-color"><span>Kolor tekstu</span><input id="styleColor" type="color" value="#ffffff"></label>
-            <label class="editor-control editor-color"><span>Złote światło</span><input id="styleBackgroundColor" type="color" value="#b9a36e"></label>
-            <label class="editor-control editor-color"><span>Miętowe światło</span><input id="styleBackgroundSecondary" type="color" value="#9bb8a9"></label>
-            <label class="editor-control editor-color"><span>Lawendowe światło</span><input id="styleBackgroundLavender" type="color" value="#b8a5c9"></label>
-            <label class="editor-control editor-color"><span>Czarne tło bazowe</span><input id="styleBackgroundBase" type="color" value="#08090d"></label>
-            <label class="editor-control"><span>Intensywność świateł <b id="styleBackgroundIntensityValue">72%</b></span><input id="styleBackgroundIntensity" type="range" min="0" max="100" step="1" value="72"></label>
-            <label class="editor-control"><span>Miękkość rozmycia <b id="styleBackgroundBlurValue">42 px</b></span><input id="styleBackgroundBlur" type="range" min="0" max="80" step="1" value="42"></label>
-            <label class="editor-control"><span>Tempo ruchu tła <b id="styleBackgroundMotionValue">14 s</b></span><input id="styleBackgroundMotion" type="range" min="6" max="30" step="1" value="14"></label>
           </div>
-          <button type="button" class="editor-reset" id="styleReset">Resetuj ten styl</button>
+          
         </div>\n        <div class="audio-reactivity-editor">
           <div><span class="mini-label">LIVE AUDIO INPUT</span><strong>Reakcja tła na muzykę</strong><small>Na komputerze możesz przechwycić dźwięk karty, w której otwarte jest Vibelyri i gra Spotify. W oknie udostępniania wybierz tę kartę oraz włącz udostępnianie audio.</small></div>
           <div class="audio-capture-actions"><button type="button" id="captureTabAudio">Przechwytuj dźwięk karty</button><button type="button" id="stopTabAudio">Zatrzymaj</button></div>
@@ -126,7 +118,7 @@
           </div>
         </div>
         <div class="customizer-row palette-row">
-          <div class="customizer-label"><strong>Paleta kolorów</strong><small>Kolor główny, podświetlenie i światło.</small></div>
+          <div class="customizer-label"><strong>Paleta kolorów</strong><small>Jeden wybór zmienia tekst, poświatę i całą kolorystykę tła.</small></div>
           <div class="palette-options">
             <button type="button" class="palette-chip selected" data-lyric-palette="white" aria-label="White" aria-pressed="true"><i></i><span>White</span></button>
             <button type="button" class="palette-chip" data-lyric-palette="orchid" aria-label="Orchid" aria-pressed="false"><i></i><span>Orchid</span></button>
@@ -136,6 +128,7 @@
             <button type="button" class="palette-chip" data-lyric-palette="green" aria-label="Green" aria-pressed="false"><i></i><span>Green</span></button>
             <button type="button" class="palette-chip" data-lyric-palette="magenta" aria-label="Magenta" aria-pressed="false"><i></i><span>Magenta</span></button>
             <button type="button" class="palette-chip" data-lyric-palette="gold" aria-label="Gold" aria-pressed="false"><i></i><span>Gold</span></button>
+            <button type="button" class="palette-chip" data-lyric-palette="red" aria-label="Red" aria-pressed="false"><i></i><span>Red</span></button>
           </div>
         </div>
         <div class="customizer-row rain-row">
