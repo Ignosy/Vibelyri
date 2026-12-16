@@ -12,12 +12,12 @@ function timeLabel(seconds) {
   return `${m}:${s}`;
 }
 function setStatus(text) { $('syncTag').textContent = text; }
-let activeLyricStyle = 'bloom';
+let activeLyricStyle = 'orbit';
 let activeLyricPalette = 'white';
 let lyricOrientation = 'bottom';
 let lyricRainEnabled = false;
 function applyLyricStyle(style) {
-  const allowed = ['bloom','spotlight','drift','echo','rainfall'];
+  const allowed = ['orbit','cut','flow','afterimage','press'];
   if (!allowed.includes(style)) return;
   activeLyricStyle = style;
   const panel = document.querySelector('.lyrics-panel');
@@ -118,7 +118,7 @@ function renderLyrics(lines, synced) {
     host.innerHTML = '<div class="empty-lyrics"><div class="wave">〰</div><strong>Nie znaleziono tekstu.</strong><p>Spróbuj innej wersji utworu lub dodaj plik LRC w kolejnej aktualizacji.</p></div>';
     setStatus('NO LYRICS'); $('syncInfo').textContent = 'Brak tekstu'; return;
   }
-  host.innerHTML = lyricRows.map((row, i) => {
+  host.innerHTML = `<div class="press-pages" aria-hidden="true"><section class="press-page press-page-a"><small>THE DAILY LYRIC · CULTURE</small><h4>THE SOUND OF NOW</h4><div class="press-columns"><i></i><i></i><i></i></div><b>Music changes everything</b><div class="press-columns"><i></i><i></i><i></i></div></section><section class="press-page press-page-b"><small>VIBELYRI EVENING EDITION</small><h4>A NEW KIND OF FEELING</h4><div class="press-columns"><i></i><i></i><i></i></div><b>Stories between the lines</b><div class="press-columns"><i></i><i></i><i></i></div></section><section class="press-page press-page-c"><small>ARTS &amp; SOUND</small><h4>WHEN WORDS BECOME MUSIC</h4><div class="press-columns"><i></i><i></i><i></i></div><b>Today's most important story</b><div class="press-columns"><i></i><i></i><i></i></div></section></div>` + lyricRows.map((row, i) => {
     const content = row.words?.length
       ? row.words.map((word, wi) => `<span class="lyric-word" data-word-index="${wi}" data-word-time="${Number(word.time)}">${escapeHTML(word.text)}</span>`).join(' ')
       : escapeHTML(row.text);
@@ -338,13 +338,11 @@ function updateLyricsAt(seconds) {
       const word = activeLine.words[wordIndex]?.text || '';
       const area = el.closest('.lyrics-content');
       const available = Math.max(180, (area?.clientWidth || 320) - 48);
-      const estimated = Math.min(activeLyricStyle === 'rainfall' ? 88 : 82, Math.max(28, available / Math.max(3.4, word.length * (activeLyricStyle === 'rainfall' ? 0.53 : 0.58))));
+      const estimated = Math.min(activeLyricStyle === 'press' ? 76 : 88, Math.max(28, available / Math.max(3.4, word.length * (activeLyricStyle === 'press' ? 0.56 : 0.53))));
       el.style.setProperty('--word-size', estimated + 'px');
       el.dataset.echo = word;
-      el.dataset.wordPosition = activeLyricStyle === 'drift' ? (wordIndex % 2 ? 'right' : 'left')
-        : activeLyricStyle === 'echo' ? (wordIndex % 2 ? 'lower' : 'upper')
-        : activeLyricStyle === 'rainfall' ? (wordIndex % 2 ? 'center-low' : 'center-high')
-        : 'center';
+      el.dataset.wordPosition = activeLyricStyle === 'flow' ? (wordIndex % 2 ? 'right' : 'left') : 'center';
+      el.dataset.adlib = /^(?:(?:[\p{L}]{1,8})[-–]){1,}[\p{L}]{1,8}[!?.,…]*$/iu.test(word) || /^(?:ach|och|ah|oh|uh|yeah|la|na)(?:[-–](?:ach|och|ah|oh|uh|yeah|la|na))+[!?.,…]*$/iu.test(word) ? 'true' : 'false';
     }
   });
   // Celowo bez scrollIntoView: synchronizacja tekstu nie może przesuwać całej strony.
@@ -522,7 +520,7 @@ document.querySelectorAll('[data-lyric-orientation]').forEach(button => {
   button.addEventListener('click', () => applyLyricOrientation(button.dataset.lyricOrientation));
 });
 $('lyricRainToggle')?.addEventListener('click', () => applyLyricRain(!lyricRainEnabled));
-applyLyricStyle('bloom');
+applyLyricStyle('orbit');
 applyLyricPalette('white');
 applyLyricOrientation('bottom');
 applyLyricRain(false);
