@@ -17,7 +17,7 @@ let activeLyricPalette = 'white';
 let lyricOrientation = 'bottom';
 let lyricRainEnabled = false;
 function applyLyricStyle(style) {
-  const allowed = ['bloom','spotlight','drift','echo','rainfall','kinetic','neon','typewriter','press','orbit','slide','stack','splitmotion','zoom','blur','mirror','oversize','rise'];
+  const allowed = ['bloom','spotlight','drift','echo','rainfall','slide','stack','splitmotion','zoom','blur','mirror','oversize','rise'];
   if (!allowed.includes(style)) return;
   activeLyricStyle = style;
   const panel = document.querySelector('.lyrics-panel');
