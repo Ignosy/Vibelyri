@@ -83,17 +83,44 @@
     <section class="styles-section panel" id="styles">
       <div class="section-head">
         <div><div class="eyebrow">02 / MAKE IT YOURS</div><h2>Lyric styles</h2></div>
-        <span class="status"><i></i> 5 LIVE STYLES</span>
+        <span class="status"><i></i> LIVE CUSTOMIZATION</span>
       </div>
-      <p class="styles-intro">Wybierz animację. Zmiana od razu pojawi się w podglądzie tekstu podczas odtwarzania.</p>
+      <p class="styles-intro">Zbuduj własny wygląd tekstu. Każda zmiana pojawia się od razu w podglądzie po prawej.</p>
       <div class="style-grid">
-        <button class="style-card selected" type="button" data-lyric-style="side" aria-pressed="true"><span class="style-preview preview-pop"><b>MAKE</b><strong>IT POP</strong><i>♪</i></span><span class="style-card-copy"><strong>01 · SIDE TO SIDE</strong><small>Słowa pojawiają się naprzemiennie po lewej i prawej.</small></span></button>
-        <button class="style-card" type="button" data-lyric-style="center" aria-pressed="false"><span class="style-preview preview-editorial"><small>THE DAILY</small><b>LOVE</b><i>BREAKING WORDS · 2026</i></span><span class="style-card-copy"><strong>02 · CENTER PUNCH</strong><small>Jedno duże słowo na środku, z dynamicznym wejściem.</small></span></button>
-        <button class="style-card" type="button" data-lyric-style="vertical" aria-pressed="false"><span class="style-preview preview-portal"><i></i><b>INTO<br>THE LIGHT</b></span><span class="style-card-copy"><strong>03 · UP & DOWN</strong><small>Słowa zmieniają pozycję góra, dół, góra, dół.</small></span></button>
-        <button class="style-card" type="button" data-lyric-style="diagonal" aria-pressed="false"><span class="style-preview preview-split"><b>LEFT</b><strong>RIGHT</strong><i>↗</i></span><span class="style-card-copy"><strong>04 · DIAGONAL</strong><small>Słowa pojawiają się po przekątnej, bez wyświetlania linijek.</small></span></button>
-        <button class="style-card" type="button" data-lyric-style="flash" aria-pressed="false"><span class="style-preview preview-mosaic"><b>MO</b><b>SA</b><b>IC</b><i>✳</i></span><span class="style-card-copy"><strong>05 · COLOR FLASH</strong><small>Pojedyncze słowa w centrum z naprzemiennym kolorem.</small></span></button>
+        <button class="style-card selected" type="button" data-lyric-style="bloom" aria-pressed="true"><span class="style-preview preview-bloom"><i></i><b>been</b><small>ORCHID GLOW</small></span><span class="style-card-copy"><strong>01 · BLOOM</strong><small>Duża typografia, miękkie światło i eleganckie wejście.</small></span></button>
+        <button class="style-card" type="button" data-lyric-style="spotlight" aria-pressed="false"><span class="style-preview preview-spotlight"><i></i><b>we</b><small>IN THE LIGHT</small></span><span class="style-card-copy"><strong>02 · SPOTLIGHT</strong><small>Skupione światło i wyrazisty cień pod słowem.</small></span></button>
+        <button class="style-card" type="button" data-lyric-style="drift" aria-pressed="false"><span class="style-preview preview-drift"><b>where</b><small>SOFT MOTION</small></span><span class="style-card-copy"><strong>03 · DRIFT</strong><small>Słowa płynnie przesuwają się na boki.</small></span></button>
+        <button class="style-card" type="button" data-lyric-style="echo" aria-pressed="false"><span class="style-preview preview-echo"><b>you</b><small>AFTERIMAGE</small></span><span class="style-card-copy"><strong>04 · ECHO</strong><small>Warstwowy cień tworzy delikatny efekt echa.</small></span></button>
+        <button class="style-card" type="button" data-lyric-style="rainfall" aria-pressed="false"><span class="style-preview preview-rainfall"><i></i><b>feel</b><small>RAIN SCENE</small></span><span class="style-card-copy"><strong>05 · RAINFALL</strong><small>Deszcz, rozmyte refleksy i spokojna animacja.</small></span></button>
       </div>
-      <p class="styles-note">Wybrany styl działa na tekst w Studio. Synchronizacja zależy od dostępnych znaczników czasu, a przybliżone timestampy mogą powodować lekkie przesunięcia.</p>
+
+      <div class="lyric-customizer">
+        <div class="customizer-heading"><span class="mini-label">03 / TYPOGRAPHY & COLOUR</span><strong>Customize your lyrics</strong></div>
+        <div class="customizer-row orientation-row">
+          <div class="customizer-label"><strong>Orientacja tekstu</strong><small>Wybierz kierunek wyświetlania słowa.</small></div>
+          <div class="segmented-options">
+            <button type="button" class="selected" data-lyric-orientation="horizontal" aria-pressed="true">↔ Poziomo</button>
+            <button type="button" data-lyric-orientation="vertical" aria-pressed="false">↕ Pionowo</button>
+          </div>
+        </div>
+        <div class="customizer-row palette-row">
+          <div class="customizer-label"><strong>Paleta kolorów</strong><small>Kolor główny, podświetlenie i światło.</small></div>
+          <div class="palette-options">
+            <button type="button" class="palette-chip selected" data-lyric-palette="orchid" aria-label="Orchid" aria-pressed="true"><i></i><span>Orchid</span></button>
+            <button type="button" class="palette-chip" data-lyric-palette="jade" aria-label="Jade" aria-pressed="false"><i></i><span>Jade</span></button>
+            <button type="button" class="palette-chip" data-lyric-palette="orange" aria-label="Orange" aria-pressed="false"><i></i><span>Orange</span></button>
+            <button type="button" class="palette-chip" data-lyric-palette="yellow" aria-label="Yellow" aria-pressed="false"><i></i><span>Yellow</span></button>
+            <button type="button" class="palette-chip" data-lyric-palette="green" aria-label="Green" aria-pressed="false"><i></i><span>Green</span></button>
+            <button type="button" class="palette-chip" data-lyric-palette="magenta" aria-label="Magenta" aria-pressed="false"><i></i><span>Magenta</span></button>
+            <button type="button" class="palette-chip" data-lyric-palette="gold" aria-label="Gold" aria-pressed="false"><i></i><span>Gold</span></button>
+          </div>
+        </div>
+        <div class="customizer-row rain-row">
+          <div class="customizer-label"><strong>Atmosfera deszczu</strong><small>Subtelne krople i refleksy w tle tekstu.</small></div>
+          <button type="button" id="lyricRainToggle" class="rain-toggle selected" aria-pressed="true"><span class="rain-icon">✧</span><span>Rain on</span><i></i></button>
+        </div>
+      </div>
+      <p class="styles-note">Wygląd tekstu zmienia się na żywo. Dokładność synchronizacji zależy od znaczników czasu dostępnych dla danego utworu.</p>
     </section>
 
     <section class="how" id="how">
