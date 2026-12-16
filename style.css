@@ -1300,3 +1300,112 @@ footer{border-color:#ffffff12;color:#777381}
 @media(max-width:600px) {
   .lyrics-panel[data-style="cinematic"] .lyric-word.current-word {font-size:clamp(48px,var(--word-size,94px),126px)!important;max-width:92vw!important}
 }
+\n
+/* Modes 06-08 and 11-13: animate intact words, never split or duplicate glyphs. */
+.lyrics-panel[data-style="slide"] .lyric-word.current-word,
+.lyrics-panel[data-style="stack"] .lyric-word.current-word,
+.lyrics-panel[data-style="splitmotion"] .lyric-word.current-word,
+.lyrics-panel[data-style="mirror"] .lyric-word.current-word,
+.lyrics-panel[data-style="oversize"] .lyric-word.current-word,
+.lyrics-panel[data-style="rise"] .lyric-word.current-word {
+ position:absolute!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;
+ display:block!important;width:max-content!important;max-width:92%!important;
+ font-size:clamp(42px,var(--custom-word-size,var(--word-size,112px)),190px)!important;
+ font-family:'Space Grotesk',Arial,sans-serif!important;font-weight:800!important;line-height:.98!important;
+ letter-spacing:-.045em!important;color:var(--custom-word-color,#ff8245)!important;
+ text-shadow:0 0 var(--custom-glow,20px) color-mix(in srgb,var(--custom-word-color,#ff8245) 55%,transparent)!important;
+ animation-duration:var(--custom-animation-duration,.55s)!important;
+}
+.lyrics-panel[data-style="slide"] .lyric-word.current-word{animation:vbSlideL .55s cubic-bezier(.2,.8,.2,1) both!important}
+.lyrics-panel[data-style="slide"] .lyric-word.current-word[data-word-position="right"]{animation-name:vbSlideR!important}
+@keyframes vbSlideL{from{opacity:0;transform:translate(-50%,-50%) translateX(-18vw)}to{opacity:1;transform:translate(-50%,-50%)}}
+@keyframes vbSlideR{from{opacity:0;transform:translate(-50%,-50%) translateX(18vw)}to{opacity:1;transform:translate(-50%,-50%)}}
+.lyrics-panel[data-style="stack"] .lyric-word.current-word{animation:vbStackT .55s cubic-bezier(.2,.8,.2,1) both!important}
+.lyrics-panel[data-style="stack"] .lyric-word.current-word[data-word-position="bottom"]{animation-name:vbStackB!important}
+@keyframes vbStackT{from{opacity:0;transform:translate(-50%,-50%) translateY(-14vh)}to{opacity:1;transform:translate(-50%,-50%)}}
+@keyframes vbStackB{from{opacity:0;transform:translate(-50%,-50%) translateY(14vh)}to{opacity:1;transform:translate(-50%,-50%)}}
+.lyrics-panel[data-style="splitmotion"] .lyric-word.current-word{animation:vbReveal .5s ease-out both!important}
+@keyframes vbReveal{from{opacity:0;clip-path:inset(0 50% 0 50%)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+.lyrics-panel[data-style="mirror"] .lyric-word.current-word{animation:vbTurn .62s cubic-bezier(.2,.8,.2,1) both!important;backface-visibility:hidden}
+@keyframes vbTurn{from{opacity:0;transform:translate(-50%,-50%) perspective(700px) rotateY(-55deg)}to{opacity:1;transform:translate(-50%,-50%) perspective(700px) rotateY(0)}}
+.lyrics-panel[data-style="oversize"] .lyric-word.current-word{font-size:clamp(58px,var(--custom-word-size,var(--word-size,132px)),195px)!important;letter-spacing:-.07em!important;animation:vbHeadline .52s cubic-bezier(.2,.8,.2,1) both!important}
+@keyframes vbHeadline{from{opacity:0;transform:translate(-50%,-50%) scale(.78)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.lyrics-panel[data-style="rise"] .lyric-word.current-word{animation:vbRise .6s cubic-bezier(.2,.8,.2,1) both!important}
+@keyframes vbRise{from{opacity:0;transform:translate(-50%,-50%) translateY(15vh)}to{opacity:1;transform:translate(-50%,-50%)}}
+/* Suppress any decorative split-glyph pseudo-elements in the revised clean modes. */
+.lyrics-panel[data-style="slide"] .lyric-word.current-word:before,.lyrics-panel[data-style="slide"] .lyric-word.current-word:after,
+.lyrics-panel[data-style="stack"] .lyric-word.current-word:before,.lyrics-panel[data-style="stack"] .lyric-word.current-word:after,
+.lyrics-panel[data-style="splitmotion"] .lyric-word.current-word:before,.lyrics-panel[data-style="splitmotion"] .lyric-word.current-word:after,
+.lyrics-panel[data-style="mirror"] .lyric-word.current-word:before,.lyrics-panel[data-style="mirror"] .lyric-word.current-word:after,
+.lyrics-panel[data-style="oversize"] .lyric-word.current-word:before,.lyrics-panel[data-style="oversize"] .lyric-word.current-word:after,
+.lyrics-panel[data-style="rise"] .lyric-word.current-word:before,.lyrics-panel[data-style="rise"] .lyric-word.current-word:after{content:none!important;display:none!important}
+
+/* CINEMATIC: reference-inspired amber stage, one hero word and small surrounding words. */
+.lyrics-panel[data-style="cinematic"]{background:#080604!important}
+.lyrics-panel[data-style="cinematic"] .lyrics-content{
+ background:radial-gradient(ellipse at 50% 48%,rgba(255,111,25,.23),transparent 42%),radial-gradient(ellipse at 50% 100%,rgba(184,52,10,.18),transparent 55%),#080604!important;
+}
+.lyrics-panel[data-style="cinematic"] .lyric-word.current-word{
+ position:absolute!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;
+ display:block!important;width:max-content!important;max-width:94%!important;
+ font:900 clamp(48px,var(--custom-word-size,var(--word-size,128px)),190px)/.92 'Space Grotesk',Arial,sans-serif!important;
+ letter-spacing:-.065em!important;color:var(--custom-word-color,#ff3e1f)!important;
+ text-shadow:0 0 var(--custom-glow,30px) rgba(255,82,20,.42)!important;
+ animation:vbCinema var(--custom-animation-duration,.62s) cubic-bezier(.18,.8,.2,1) both!important;
+}
+@keyframes vbCinema{0%{opacity:0;transform:translate(-50%,-50%) scale(.68) translateY(14px);filter:blur(4px)}70%{opacity:1;transform:translate(-50%,-50%) scale(1.04);filter:blur(0)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.lyrics-panel[data-style="cinematic"] .lyric-word.current-word:before,
+.lyrics-panel[data-style="cinematic"] .lyric-word.current-word:after{
+ display:block!important;position:absolute;left:50%;width:max-content;max-width:82vw;
+ color:#f3a34d!important;font:800 clamp(12px,2.1vw,24px)/1 'Space Grotesk',Arial,sans-serif!important;
+ letter-spacing:-.02em;text-shadow:0 0 12px #ff8b3444;white-space:nowrap;pointer-events:none;
+}
+.lyrics-panel[data-style="cinematic"] .lyric-word.current-word:before{content:attr(data-previous);bottom:calc(100% + 22px);transform:translateX(-50%) rotate(-2deg);opacity:.86}
+.lyrics-panel[data-style="cinematic"] .lyric-word.current-word:after{content:attr(data-next);top:calc(100% + 22px);transform:translateX(-50%) rotate(2deg);opacity:.78}
+.lyrics-panel[data-style="cinematic"] .lyrics-content:before{
+ content:"";position:absolute;inset:0;pointer-events:none;opacity:.65;
+ background:radial-gradient(ellipse at 50% 45%,transparent 18%,rgba(255,111,25,.12) 62%,rgba(0,0,0,.7) 100%);
+}
+
+/* Each selector preview mirrors its actual movement rather than sharing a generic animation. */
+.preview-ember,.preview-double,.preview-flare,.preview-reflect,.preview-headline,.preview-spark{
+ background:radial-gradient(ellipse at 50% 60%,#64240e,transparent 58%),#090604!important;
+}
+.preview-ember b,.preview-double b,.preview-flare b,.preview-reflect b,.preview-headline b,.preview-spark b{
+ position:relative;z-index:1;color:#ff945b!important;font:800 34px/.95 'Space Grotesk',Arial,sans-serif!important;
+ letter-spacing:-1.8px!important;text-shadow:0 0 18px #ff642d66!important;
+}
+.preview-ember b{animation:pvSlide 1.8s ease-in-out infinite alternate}
+@keyframes pvSlide{from{transform:translateX(-28px)}to{transform:translateX(28px)}}
+.preview-double b{animation:pvStack 1.7s ease-in-out infinite alternate}
+@keyframes pvStack{from{transform:translateY(-17px)}to{transform:translateY(17px)}}
+.preview-flare b{animation:pvReveal 1.8s ease-in-out infinite}
+@keyframes pvReveal{0%,100%{clip-path:inset(0 48% 0 48%);opacity:.25}55%{clip-path:inset(0);opacity:1}}
+.preview-reflect b{animation:pvTurn 2s ease-in-out infinite}
+@keyframes pvTurn{0%,100%{transform:perspective(300px) rotateY(-35deg)}50%{transform:perspective(300px) rotateY(35deg)}}
+.preview-headline b{font-size:42px!important;animation:pvHeadline 2s ease-in-out infinite}
+@keyframes pvHeadline{0%,100%{transform:scale(.88)}50%{transform:scale(1.12)}}
+.preview-spark b{animation:pvRise 1.7s ease-in-out infinite}
+@keyframes pvRise{0%,100%{transform:translateY(15px);opacity:.5}50%{transform:translateY(-10px);opacity:1}}
+.preview-cinematic{background:radial-gradient(ellipse at 50% 60%,#a84412 0,transparent 60%),#090503!important;flex-direction:column;gap:2px}
+.preview-cinematic b{font:900 29px/.95 'Space Grotesk',Arial,sans-serif!important;color:#ff3d1d!important;letter-spacing:-2px;text-shadow:0 0 20px #ff5c1e77!important;animation:pvCinema 1.8s ease-in-out infinite}
+.preview-cinematic i,.preview-cinematic em{display:block;color:#ffb15a;font:700 12px 'Space Grotesk';font-style:normal;opacity:.9}
+.preview-cinematic i{transform:translateX(-23px)}
+.preview-cinematic em{transform:translateX(18px)}
+@keyframes pvCinema{0%,100%{transform:scale(.9)}50%{transform:scale(1.08)}}
+
+/* Per-style editor. Values are stored independently in this browser. */
+.style-editor{display:grid;grid-template-columns:minmax(180px,.8fr) minmax(0,2fr) auto;align-items:center;gap:18px;padding:18px 0;border-top:1px solid #ffffff12}
+.style-editor-title{display:flex;flex-direction:column;gap:5px}
+.style-editor-title strong{font:600 14px 'Space Grotesk';color:#fff}
+.style-editor-title small{font-size:10px;line-height:1.5;color:#9693a8}
+.style-editor-controls{display:grid;grid-template-columns:repeat(2,minmax(130px,1fr));gap:13px 18px}
+.editor-control{display:flex;flex-direction:column;gap:8px;color:#c9c5d5;font-size:10px}
+.editor-control>span{display:flex;justify-content:space-between;gap:8px}
+.editor-control b{color:#fff;font:11px 'DM Mono'}
+.editor-control input[type=range]{width:100%;accent-color:#ff8b48}
+.editor-color input{width:100%;height:28px;padding:2px;border:1px solid #ffffff22;border-radius:8px;background:#0b0b13}
+.editor-reset{padding:9px 11px;border:1px solid #ffffff20;border-radius:9px;background:#0b0b13;color:#c9c5d5;font-size:10px;cursor:pointer}
+.editor-reset:hover{border-color:#ff9b55;color:#fff}
+@media(max-width:760px){.style-editor{grid-template-columns:1fr;gap:13px}.style-editor-controls{grid-template-columns:1fr 1fr}.editor-reset{justify-self:start}}
+@media(prefers-reduced-motion:reduce){.preview-ember b,.preview-double b,.preview-flare b,.preview-reflect b,.preview-headline b,.preview-spark b,.preview-cinematic b{animation:none!important}}
