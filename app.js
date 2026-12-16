@@ -12,19 +12,55 @@ function timeLabel(seconds) {
   return `${m}:${s}`;
 }
 function setStatus(text) { $('syncTag').textContent = text; }
-let activeLyricStyle = 'pop';
+let activeLyricStyle = 'bloom';
+let activeLyricPalette = 'orchid';
+let lyricOrientation = 'horizontal';
+let lyricRainEnabled = true;
 function applyLyricStyle(style) {
-  const allowed = ['side','center','vertical','diagonal','flash'];
+  const allowed = ['bloom','spotlight','drift','echo','rainfall'];
   if (!allowed.includes(style)) return;
   activeLyricStyle = style;
   const panel = document.querySelector('.lyrics-panel');
   if (panel) panel.dataset.style = style;
-  if (lyricRows.length) updateLyricsAt(selectedTrack?.spotifyUri ? (spotifyPositionMs + (spotifyIsPlaying ? Date.now() - spotifyPositionAt : 0)) / 1000 : audio.currentTime);
   document.querySelectorAll('[data-lyric-style]').forEach(button => {
     const selected = button.dataset.lyricStyle === style;
     button.classList.toggle('selected', selected);
     button.setAttribute('aria-pressed', String(selected));
   });
+  updateLyricsAt(selectedTrack?.spotifyUri ? (spotifyPositionMs + (spotifyIsPlaying ? Date.now() - spotifyPositionAt : 0)) / 1000 : audio.currentTime);
+}
+function applyLyricPalette(palette) {
+  const allowed = ['orchid','jade','orange','yellow','green','magenta','gold'];
+  if (!allowed.includes(palette)) return;
+  activeLyricPalette = palette;
+  const panel = document.querySelector('.lyrics-panel');
+  if (panel) panel.dataset.palette = palette;
+  document.querySelectorAll('[data-lyric-palette]').forEach(button => {
+    const selected = button.dataset.lyricPalette === palette;
+    button.classList.toggle('selected', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
+}
+function applyLyricOrientation(orientation) {
+  if (!['horizontal','vertical'].includes(orientation)) return;
+  lyricOrientation = orientation;
+  const panel = document.querySelector('.lyrics-panel');
+  if (panel) panel.dataset.orientation = orientation;
+  document.querySelectorAll('[data-lyric-orientation]').forEach(button => {
+    const selected = button.dataset.lyricOrientation === orientation;
+    button.classList.toggle('selected', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
+}
+function applyLyricRain(enabled) {
+  lyricRainEnabled = Boolean(enabled);
+  const panel = document.querySelector('.lyrics-panel');
+  if (panel) panel.classList.toggle('rain-enabled', lyricRainEnabled);
+  const toggle = document.getElementById('lyricRainToggle');
+  if (toggle) {
+    toggle.classList.toggle('selected', lyricRainEnabled);
+    toggle.setAttribute('aria-pressed', String(lyricRainEnabled));
+  }
 }
 function escapeHTML(value) {
   return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -302,10 +338,9 @@ function updateLyricsAt(seconds) {
       const available = Math.max(180, (area?.clientWidth || 320) - 48);
       const estimated = Math.min(68, Math.max(22, available / Math.max(4, word.length * 0.62)));
       el.style.setProperty('--word-size', estimated + 'px');
-      el.dataset.wordPosition = activeLyricStyle === 'side' ? (wordIndex % 2 ? 'right' : 'left')
-        : activeLyricStyle === 'vertical' ? (wordIndex % 2 ? 'bottom' : 'top')
-        : activeLyricStyle === 'diagonal' ? (wordIndex % 2 ? 'lower-right' : 'upper-left')
-        : activeLyricStyle === 'flash' ? (wordIndex % 2 ? 'center-alt' : 'center')
+      el.dataset.wordPosition = activeLyricStyle === 'drift' ? (wordIndex % 2 ? 'right' : 'left')
+        : activeLyricStyle === 'echo' ? (wordIndex % 2 ? 'lower' : 'upper')
+        : activeLyricStyle === 'rainfall' ? (wordIndex % 2 ? 'center-low' : 'center-high')
         : 'center';
     }
   });
@@ -482,5 +517,15 @@ let spotifyLastPlaying=false;const spotifyShowOriginal=spotifyShow;spotifyShow=f
 document.querySelectorAll('[data-lyric-style]').forEach(button => {
   button.addEventListener('click', () => applyLyricStyle(button.dataset.lyricStyle));
 });
-applyLyricStyle('side');
+document.querySelectorAll('[data-lyric-palette]').forEach(button => {
+  button.addEventListener('click', () => applyLyricPalette(button.dataset.lyricPalette));
+});
+document.querySelectorAll('[data-lyric-orientation]').forEach(button => {
+  button.addEventListener('click', () => applyLyricOrientation(button.dataset.lyricOrientation));
+});
+$('lyricRainToggle')?.addEventListener('click', () => applyLyricRain(!lyricRainEnabled));
+applyLyricStyle('bloom');
+applyLyricPalette('orchid');
+applyLyricOrientation('horizontal');
+applyLyricRain(true);
 spotifyInit();
